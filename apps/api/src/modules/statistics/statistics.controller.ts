@@ -16,4 +16,9 @@ export class StatisticsController {
     async getArchitectureStatistics() {
         return this.statisticsService.getArchitectureStatistics();
     }
+
+    @Get('advanced-analysis')
+    async getAdvancedAnalysis() {
+        return this.statisticsService.getAdvancedAnalysis();
+    }
 }

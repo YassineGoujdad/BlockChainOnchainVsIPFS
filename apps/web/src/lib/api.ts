@@ -59,6 +59,122 @@ export interface ArchitectureStatistics {
   averageGasUsed: number | null;
 }
 
+
+export interface AdvancedDataset {
+  dataset: string;
+  size_bytes: number;
+  reliability: {
+    onchain: number;
+    ipfs: number;
+    hybrid: number;
+  };
+  performance: {
+    onchain: {
+      blockchain_write_ms: number;
+      blockchain_read_ms: number;
+    };
+    ipfs: {
+      upload_ms: number;
+      download_ms: number;
+    };
+    hybrid: {
+      ipfs_upload_ms: number;
+      blockchain_write_ms: number;
+      blockchain_read_ms: number;
+      ipfs_download_ms: number;
+    };
+  };
+
+    statistical_analysis: {
+    onchain: {
+      gas: StatisticalMetric | null;
+      blockchain_write: StatisticalMetric | null;
+      blockchain_read: StatisticalMetric | null;
+    };
+    ipfs: {
+      upload: StatisticalMetric | null;
+      download: StatisticalMetric | null;
+      end_to_end: StatisticalMetric | null;
+    };
+    hybrid: {
+      gas: StatisticalMetric | null;
+      ipfs_upload: StatisticalMetric | null;
+      blockchain_write: StatisticalMetric | null;
+      blockchain_read: StatisticalMetric | null;
+      ipfs_download: StatisticalMetric | null;
+      end_to_end: StatisticalMetric | null;
+    };
+  };
+
+  gas_analysis: {
+    onchain_mean_gas: number | null;
+    hybrid_mean_gas: number | null;
+    hybrid_gas_savings_percent: number | null;
+  };
+  ipfs_performance_comparison: {
+    upload: {
+      fastest_architecture: string;
+      hybrid_improvement_percent: number | null;
+    };
+    download: {
+      fastest_architecture: string;
+      hybrid_improvement_percent: number | null;
+    };
+  };
+  stability_analysis: Record<
+    string,
+    {
+      cv_percent: number | null;
+      interpretation: string;
+    }
+  >;
+}
+
+export interface StatisticalMetric {
+  mean: number | null;
+  median: number | null;
+  standard_deviation: number | null;
+  p95: number | null;
+}
+
+export interface AdvancedAnalysis {
+  title: string;
+  generated_at: string;
+  datasets: AdvancedDataset[];
+  scalability_analysis: Record<
+    string,
+    {
+      maximum_tested_size_with_100_percent_success: string | null;
+      first_size_with_failures: string | null;
+      failure_rates: {
+        dataset: string;
+        failure_rate_percent: number;
+      }[];
+    }
+  >;
+  conclusions: {
+    topic: string;
+    conclusion: string;
+  }[];
+  trend_analysis: Record<
+    string,
+    {
+      first_dataset: string;
+      last_dataset: string;
+      percentage_change: number | null;
+      interpretation: string;
+    }
+  >;
+  correlation_analysis: Record<
+    string,
+    {
+      pearson_correlation: number | null;
+      interpretation: string;
+    }
+  >;
+}
+
+
 async function apiRequest<T>(endpoint: string): Promise<T> {
   const response = await fetch(`${API_URL}${endpoint}`);
 
@@ -141,4 +257,9 @@ export async function getArchitectureStatistics(): Promise<
   ArchitectureStatistics[]
 > {
   return apiRequest<ArchitectureStatistics[]>('/statistics/architectures');
+}
+
+
+export async function getAdvancedAnalysis(): Promise<AdvancedAnalysis> {
+  return apiRequest<AdvancedAnalysis>('/statistics/advanced-analysis');
 }

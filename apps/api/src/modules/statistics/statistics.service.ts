@@ -1,11 +1,24 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 
 @Injectable()
 export class StatisticsService {
     constructor(
         private readonly prismaService: PrismaService,
     ) { }
+
+    async getAdvancedAnalysis() {
+        const reportPath = resolve(
+            process.cwd(),
+            '../../packages/benchmark-engine/results/benchmarks/advanced-analysis.json',
+        );
+
+        const content = await readFile(reportPath, 'utf-8');
+
+        return JSON.parse(content);
+    }
 
     async getTotalFiles() {
         return this.prismaService.storageFile.count();

@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -12,6 +11,9 @@ import {
   Activity,
 } from "lucide-react";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
 const navigation = [
   { name: "Overview", icon: LayoutDashboard, href: "/" },
   { name: "Storage", icon: Database, href: "/storage" },
@@ -20,6 +22,9 @@ const navigation = [
 ];
 
 export default function Sidebar() {
+  
+  const pathname = usePathname();
+
   return (
     <aside className="fixed left-0 top-0 z-40 flex h-screen w-64 flex-col border-r border-white/10 bg-[#0b1120] text-white">
       <div className="flex h-20 items-center gap-3 border-b border-white/10 px-6">
@@ -40,21 +45,19 @@ export default function Sidebar() {
         <nav className="space-y-1">
           {navigation.map((item) => {
             const Icon = item.icon;
-            const active = item.href === "/";
-
+            const active =item.href === "/"? pathname === "/": pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
-              <a
+              <Link
                 key={item.name}
                 href={item.href}
-                className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm transition ${
-                  active
+                className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm transition ${active
                     ? "bg-blue-600/15 text-blue-400"
                     : "text-slate-400 hover:bg-white/5 hover:text-white"
-                }`}
+                  }`}
               >
                 <Icon size={19} />
                 <span>{item.name}</span>
-              </a>
+              </Link>
             );
           })}
         </nav>
@@ -82,13 +85,13 @@ export default function Sidebar() {
       </div>
 
       <div className="mt-auto border-t border-white/10 p-4">
-        <a
+        <Link
           href="#settings"
           className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-slate-400 hover:bg-white/5 hover:text-white"
         >
           <Settings size={19} />
           Settings
-        </a>
+        </Link>
         <p className="px-3 pt-2 text-xs text-slate-600">Version 1.0.0</p>
       </div>
     </aside>
