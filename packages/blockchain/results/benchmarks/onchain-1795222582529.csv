@@ -1,0 +1,121 @@
+dataset,size_bytes,repetition,status,gas_used,execution_time_ms,error
+1KB,1024,1,success,818827,3.996,
+1KB,1024,2,success,818827,2.734,
+1KB,1024,3,success,818827,3.118,
+1KB,1024,4,success,818803,2.579,
+1KB,1024,5,success,818827,1.666,
+1KB,1024,6,success,818827,1.586,
+1KB,1024,7,success,818803,1.623,
+1KB,1024,8,success,818827,1.840,
+1KB,1024,9,success,818827,2.057,
+1KB,1024,10,success,818827,3.559,
+1KB,1024,11,success,818827,1.982,
+1KB,1024,12,success,818827,1.900,
+1KB,1024,13,success,818827,1.554,
+1KB,1024,14,success,818803,1.531,
+1KB,1024,15,success,818827,1.621,
+1KB,1024,16,success,818827,1.581,
+1KB,1024,17,success,818827,1.816,
+1KB,1024,18,success,818827,2.019,
+1KB,1024,19,success,818815,1.708,
+1KB,1024,20,success,818827,1.766,
+1KB,1024,21,success,818827,1.554,
+1KB,1024,22,success,818827,1.711,
+1KB,1024,23,success,818815,1.781,
+1KB,1024,24,success,818827,1.730,
+1KB,1024,25,success,818815,1.559,
+1KB,1024,26,success,818827,1.851,
+1KB,1024,27,success,818827,1.867,
+1KB,1024,28,success,818827,1.641,
+1KB,1024,29,success,818827,1.899,
+1KB,1024,30,success,818827,1.734,
+10KB,10240,1,success,7360091,7.231,
+10KB,10240,2,success,7360091,7.962,
+10KB,10240,3,success,7360091,7.614,
+10KB,10240,4,success,7360091,9.749,
+10KB,10240,5,success,7360091,7.522,
+10KB,10240,6,success,7360079,17.877,
+10KB,10240,7,success,7360091,14.406,
+10KB,10240,8,success,7360091,10.285,
+10KB,10240,9,success,7360091,9.045,
+10KB,10240,10,success,7360091,8.365,
+10KB,10240,11,success,7360091,9.966,
+10KB,10240,12,success,7360091,9.080,
+10KB,10240,13,success,7360091,9.095,
+10KB,10240,14,success,7360091,8.903,
+10KB,10240,15,success,7360091,9.648,
+10KB,10240,16,success,7360079,8.075,
+10KB,10240,17,success,7360091,9.428,
+10KB,10240,18,success,7360091,9.138,
+10KB,10240,19,success,7360091,9.171,
+10KB,10240,20,success,7360079,9.016,
+10KB,10240,21,success,7360091,8.905,
+10KB,10240,22,success,7360091,9.430,
+10KB,10240,23,success,7360091,8.988,
+10KB,10240,24,success,7360091,9.338,
+10KB,10240,25,success,7360091,10.139,
+10KB,10240,26,success,7360091,11.425,
+10KB,10240,27,success,7360091,9.310,
+10KB,10240,28,success,7360091,9.613,
+10KB,10240,29,success,7360091,9.097,
+10KB,10240,30,success,7360091,9.263,
+100KB,102400,1,failed,,41.241,"Transaction ran out of gas"
+100KB,102400,2,failed,,26.429,"Transaction ran out of gas"
+100KB,102400,3,failed,,28.427,"Transaction ran out of gas"
+100KB,102400,4,failed,,26.636,"Transaction ran out of gas"
+100KB,102400,5,failed,,28.950,"Transaction ran out of gas"
+100KB,102400,6,failed,,24.972,"Transaction ran out of gas"
+100KB,102400,7,failed,,28.424,"Transaction ran out of gas"
+100KB,102400,8,failed,,24.746,"Transaction ran out of gas"
+100KB,102400,9,failed,,25.865,"Transaction ran out of gas"
+100KB,102400,10,failed,,26.801,"Transaction ran out of gas"
+100KB,102400,11,failed,,29.232,"Transaction ran out of gas"
+100KB,102400,12,failed,,24.887,"Transaction ran out of gas"
+100KB,102400,13,failed,,27.173,"Transaction ran out of gas"
+100KB,102400,14,failed,,24.989,"Transaction ran out of gas"
+100KB,102400,15,failed,,28.086,"Transaction ran out of gas"
+100KB,102400,16,failed,,25.505,"Transaction ran out of gas"
+100KB,102400,17,failed,,26.827,"Transaction ran out of gas"
+100KB,102400,18,failed,,25.179,"Transaction ran out of gas"
+100KB,102400,19,failed,,27.308,"Transaction ran out of gas"
+100KB,102400,20,failed,,26.378,"Transaction ran out of gas"
+100KB,102400,21,failed,,27.325,"Transaction ran out of gas"
+100KB,102400,22,failed,,27.164,"Transaction ran out of gas"
+100KB,102400,23,failed,,27.464,"Transaction ran out of gas"
+100KB,102400,24,failed,,26.239,"Transaction ran out of gas"
+100KB,102400,25,failed,,27.363,"Transaction ran out of gas"
+100KB,102400,26,failed,,26.344,"Transaction ran out of gas"
+100KB,102400,27,failed,,25.609,"Transaction ran out of gas"
+100KB,102400,28,failed,,26.757,"Transaction ran out of gas"
+100KB,102400,29,failed,,26.501,"Transaction ran out of gas"
+100KB,102400,30,failed,,27.511,"Transaction ran out of gas"
+1MB,1048576,1,failed,,328.512,"Transaction requires at least 16799072 gas but got 16777216"
+1MB,1048576,2,failed,,311.226,"Transaction requires at least 16799072 gas but got 16777216"
+1MB,1048576,3,failed,,325.634,"Transaction requires at least 16799072 gas but got 16777216"
+1MB,1048576,4,failed,,313.285,"Transaction requires at least 16799072 gas but got 16777216"
+1MB,1048576,5,failed,,335.737,"Transaction requires at least 16799072 gas but got 16777216"
+1MB,1048576,6,failed,,316.521,"Transaction requires at least 16799072 gas but got 16777216"
+1MB,1048576,7,failed,,314.529,"Transaction requires at least 16799072 gas but got 16777216"
+1MB,1048576,8,failed,,318.217,"Transaction requires at least 16799072 gas but got 16777216"
+1MB,1048576,9,failed,,332.873,"Transaction requires at least 16799072 gas but got 16777216"
+1MB,1048576,10,failed,,309.598,"Transaction requires at least 16799072 gas but got 16777216"
+1MB,1048576,11,failed,,304.752,"Transaction requires at least 16799072 gas but got 16777216"
+1MB,1048576,12,failed,,297.729,"Transaction requires at least 16799060 gas but got 16777216"
+1MB,1048576,13,failed,,316.092,"Transaction requires at least 16799072 gas but got 16777216"
+1MB,1048576,14,failed,,308.736,"Transaction requires at least 16799072 gas but got 16777216"
+1MB,1048576,15,failed,,279.597,"Transaction requires at least 16799072 gas but got 16777216"
+1MB,1048576,16,failed,,290.675,"Transaction requires at least 16799072 gas but got 16777216"
+1MB,1048576,17,failed,,278.513,"Transaction requires at least 16799072 gas but got 16777216"
+1MB,1048576,18,failed,,293.782,"Transaction requires at least 16799072 gas but got 16777216"
+1MB,1048576,19,failed,,292.501,"Transaction requires at least 16799072 gas but got 16777216"
+1MB,1048576,20,failed,,282.668,"Transaction requires at least 16799060 gas but got 16777216"
+1MB,1048576,21,failed,,284.980,"Transaction requires at least 16799072 gas but got 16777216"
+1MB,1048576,22,failed,,286.678,"Transaction requires at least 16799072 gas but got 16777216"
+1MB,1048576,23,failed,,288.662,"Transaction requires at least 16799072 gas but got 16777216"
+1MB,1048576,24,failed,,286.475,"Transaction requires at least 16799072 gas but got 16777216"
+1MB,1048576,25,failed,,289.179,"Transaction requires at least 16799072 gas but got 16777216"
+1MB,1048576,26,failed,,287.870,"Transaction requires at least 16799072 gas but got 16777216"
+1MB,1048576,27,failed,,292.487,"Transaction requires at least 16799072 gas but got 16777216"
+1MB,1048576,28,failed,,296.100,"Transaction requires at least 16799072 gas but got 16777216"
+1MB,1048576,29,failed,,288.827,"Transaction requires at least 16799072 gas but got 16777216"
+1MB,1048576,30,failed,,291.209,"Transaction requires at least 16799072 gas but got 16777216"

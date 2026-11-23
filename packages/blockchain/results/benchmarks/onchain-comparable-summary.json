@@ -1,0 +1,136 @@
+{
+  "benchmark": "On-chain",
+  "source_file": "onchain-comparable-1795281962728.csv",
+  "total_experiments": 120,
+  "repetitions_per_dataset": 30,
+  "statistics_method": {
+    "standard_deviation": "Population standard deviation",
+    "p95": "Nearest-rank percentile"
+  },
+  "results": [
+    {
+      "dataset": "1KB",
+      "size_bytes": 1024,
+      "total_runs": 30,
+      "successful_runs": 30,
+      "failed_runs": 0,
+      "success_rate_percent": 100,
+      "integrity_verified_runs": 30,
+      "integrity_rate_percent": 100,
+      "gas": {
+        "count": 30,
+        "mean": 818777.4,
+        "median": 818779,
+        "standard_deviation": 4.079215610874226,
+        "p95": 818779
+      },
+      "blockchain_write_ms": {
+        "count": 30,
+        "mean": 2.5659666666666667,
+        "median": 2.242,
+        "standard_deviation": 1.3348090121395226,
+        "p95": 4.753
+      },
+      "blockchain_read_ms": {
+        "count": 30,
+        "mean": 0.7634666666666664,
+        "median": 0.6265000000000001,
+        "standard_deviation": 0.4819831762854614,
+        "p95": 1.522
+      }
+    },
+    {
+      "dataset": "10KB",
+      "size_bytes": 10240,
+      "total_runs": 30,
+      "successful_runs": 30,
+      "failed_runs": 0,
+      "success_rate_percent": 100,
+      "integrity_verified_runs": 30,
+      "integrity_rate_percent": 100,
+      "gas": {
+        "count": 30,
+        "mean": 7359609.8,
+        "median": 7359611,
+        "standard_deviation": 3.5999999999999988,
+        "p95": 7359611
+      },
+      "blockchain_write_ms": {
+        "count": 30,
+        "mean": 9.405333333333335,
+        "median": 9.425,
+        "standard_deviation": 0.9374538329373286,
+        "p95": 10.894
+      },
+      "blockchain_read_ms": {
+        "count": 30,
+        "mean": 2.068866666666667,
+        "median": 2.026,
+        "standard_deviation": 0.18262123522623422,
+        "p95": 2.383
+      }
+    },
+    {
+      "dataset": "100KB",
+      "size_bytes": 102400,
+      "total_runs": 30,
+      "successful_runs": 0,
+      "failed_runs": 30,
+      "success_rate_percent": 0,
+      "integrity_verified_runs": 0,
+      "integrity_rate_percent": null,
+      "gas": {
+        "count": 0,
+        "mean": null,
+        "median": null,
+        "standard_deviation": null,
+        "p95": null
+      },
+      "blockchain_write_ms": {
+        "count": 0,
+        "mean": null,
+        "median": null,
+        "standard_deviation": null,
+        "p95": null
+      },
+      "blockchain_read_ms": {
+        "count": 0,
+        "mean": null,
+        "median": null,
+        "standard_deviation": null,
+        "p95": null
+      }
+    },
+    {
+      "dataset": "1MB",
+      "size_bytes": 1048576,
+      "total_runs": 30,
+      "successful_runs": 0,
+      "failed_runs": 30,
+      "success_rate_percent": 0,
+      "integrity_verified_runs": 0,
+      "integrity_rate_percent": null,
+      "gas": {
+        "count": 0,
+        "mean": null,
+        "median": null,
+        "standard_deviation": null,
+        "p95": null
+      },
+      "blockchain_write_ms": {
+        "count": 0,
+        "mean": null,
+        "median": null,
+        "standard_deviation": null,
+        "p95": null
+      },
+      "blockchain_read_ms": {
+        "count": 0,
+        "mean": null,
+        "median": null,
+        "standard_deviation": null,
+        "p95": null
+      }
+    }
+  ]
+}

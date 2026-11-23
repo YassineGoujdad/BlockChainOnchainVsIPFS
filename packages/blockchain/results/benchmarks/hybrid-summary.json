@@ -1,0 +1,182 @@
+[
+  {
+    "dataset": "1KB",
+    "size_bytes": 1024,
+    "total_runs": 30,
+    "successful_runs": 30,
+    "failed_runs": 0,
+    "success_rate_percent": 100,
+    "integrity_success_rate_percent": 100,
+    "gas": {
+      "mean": 138321.2,
+      "median": 138322,
+      "std_dev": 2.993325909419154,
+      "p95": 138322
+    },
+    "upload_ipfs": {
+      "mean": 27.725633333333334,
+      "median": 29.3465,
+      "std_dev": 7.733463279727195,
+      "p95": 34.564
+    },
+    "blockchain_write": {
+      "mean": 2.1151666666666666,
+      "median": 1.819,
+      "std_dev": 1.2321572974079062,
+      "p95": 3.493
+    },
+    "blockchain_read": {
+      "mean": 0.6188333333333333,
+      "median": 0.4425,
+      "std_dev": 0.5261734240934468,
+      "p95": 1.213
+    },
+    "download_ipfs": {
+      "mean": 12.289366666666666,
+      "median": 12.463000000000001,
+      "std_dev": 3.090893069252891,
+      "p95": 16.633
+    },
+    "end_to_end": {
+      "mean": 42.8521,
+      "median": 45.6305,
+      "std_dev": 7.973595267506371,
+      "p95": 52.856
+    }
+  },
+  {
+    "dataset": "10KB",
+    "size_bytes": 10240,
+    "total_runs": 30,
+    "successful_runs": 30,
+    "failed_runs": 0,
+    "success_rate_percent": 100,
+    "integrity_success_rate_percent": 100,
+    "gas": {
+      "mean": 138322,
+      "median": 138322,
+      "std_dev": 0,
+      "p95": 138322
+    },
+    "upload_ipfs": {
+      "mean": 27.429999999999996,
+      "median": 29.5865,
+      "std_dev": 5.888992545418954,
+      "p95": 32.898
+    },
+    "blockchain_write": {
+      "mean": 1.7927666666666673,
+      "median": 1.6855,
+      "std_dev": 0.3654594079906671,
+      "p95": 2.725
+    },
+    "blockchain_read": {
+      "mean": 0.5090666666666667,
+      "median": 0.44,
+      "std_dev": 0.17570314611740895,
+      "p95": 0.981
+    },
+    "download_ipfs": {
+      "mean": 12.786933333333328,
+      "median": 12.622499999999999,
+      "std_dev": 2.262429106562728,
+      "p95": 15.777
+    },
+    "end_to_end": {
+      "mean": 42.67843333333333,
+      "median": 45.3875,
+      "std_dev": 6.186337724821977,
+      "p95": 47.218
+    }
+  },
+  {
+    "dataset": "100KB",
+    "size_bytes": 102400,
+    "total_runs": 30,
+    "successful_runs": 30,
+    "failed_runs": 0,
+    "success_rate_percent": 100,
+    "integrity_success_rate_percent": 100,
+    "gas": {
+      "mean": 138320,
+      "median": 138322,
+      "std_dev": 5.440588203494177,
+      "p95": 138322
+    },
+    "upload_ipfs": {
+      "mean": 26.445433333333327,
+      "median": 28.4455,
+      "std_dev": 5.050678123997036,
+      "p95": 32.204
+    },
+    "blockchain_write": {
+      "mean": 1.6805333333333337,
+      "median": 1.6455,
+      "std_dev": 0.2276517418241195,
+      "p95": 2.274
+    },
+    "blockchain_read": {
+      "mean": 0.4499333333333333,
+      "median": 0.409,
+      "std_dev": 0.09644477982532572,
+      "p95": 0.678
+    },
+    "download_ipfs": {
+      "mean": 12.30813333333333,
+      "median": 12.867999999999999,
+      "std_dev": 3.4280677913691004,
+      "p95": 18.696
+    },
+    "end_to_end": {
+      "mean": 41.61589999999999,
+      "median": 44.991,
+      "std_dev": 6.930518048698332,
+      "p95": 47.123
+    }
+  },
+  {
+    "dataset": "1MB",
+    "size_bytes": 1048576,
+    "total_runs": 30,
+    "successful_runs": 30,
+    "failed_runs": 0,
+    "success_rate_percent": 100,
+    "integrity_success_rate_percent": 100,
+    "gas": {
+      "mean": 138321.6,
+      "median": 138322,
+      "std_dev": 2.1540659228537997,
+      "p95": 138322
+    },
+    "upload_ipfs": {
+      "mean": 33.818,
+      "median": 33.5165,
+      "std_dev": 7.344076170628952,
+      "p95": 50.089
+    },
+    "blockchain_write": {
+      "mean": 2.3914999999999997,
+      "median": 1.99,
+      "std_dev": 1.7022458253730568,
+      "p95": 3.427
+    },
+    "blockchain_read": {
+      "mean": 0.5558333333333334,
+      "median": 0.5125,
+      "std_dev": 0.1565984425919435,
+      "p95": 0.875
+    },
+    "download_ipfs": {
+      "mean": 24.774266666666662,
+      "median": 22.025,
+      "std_dev": 11.815964956880256,
+      "p95": 55.448
+    },
+    "end_to_end": {
+      "mean": 68.22729999999999,
+      "median": 65.49799999999999,
+      "std_dev": 14.541147128407717,
+      "p95": 92.14
+    }
+  }
+]

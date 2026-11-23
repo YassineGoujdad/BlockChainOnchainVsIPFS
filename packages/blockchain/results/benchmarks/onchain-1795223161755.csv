@@ -1,0 +1,121 @@
+dataset,size_bytes,repetition,status,gas_used,execution_time_ms,error
+21KB,21504,1,success,15355409,12.801,
+21KB,21504,2,success,15355409,13.029,
+21KB,21504,3,success,15355409,13.949,
+21KB,21504,4,success,15355409,16.330,
+21KB,21504,5,success,15355409,14.870,
+21KB,21504,6,success,15355409,14.776,
+21KB,21504,7,success,15355409,16.441,
+21KB,21504,8,success,15355409,16.934,
+21KB,21504,9,success,15355409,16.184,
+21KB,21504,10,success,15355409,16.302,
+21KB,21504,11,success,15355409,16.645,
+21KB,21504,12,success,15355409,18.355,
+21KB,21504,13,success,15355409,16.475,
+21KB,21504,14,success,15355409,17.408,
+21KB,21504,15,success,15355409,16.459,
+21KB,21504,16,success,15355397,17.853,
+21KB,21504,17,success,15355409,20.962,
+21KB,21504,18,success,15355409,23.013,
+21KB,21504,19,success,15355409,17.206,
+21KB,21504,20,success,15355409,17.266,
+21KB,21504,21,success,15355397,17.099,
+21KB,21504,22,success,15355409,22.852,
+21KB,21504,23,success,15355409,22.766,
+21KB,21504,24,success,15355409,19.852,
+21KB,21504,25,success,15355409,20.508,
+21KB,21504,26,success,15355409,19.945,
+21KB,21504,27,success,15355409,18.339,
+21KB,21504,28,success,15355409,18.960,
+21KB,21504,29,success,15355409,18.968,
+21KB,21504,30,success,15355409,18.996,
+22KB,22528,1,success,16082280,19.990,
+22KB,22528,2,success,16082280,20.011,
+22KB,22528,3,success,16082280,20.499,
+22KB,22528,4,success,16082280,20.152,
+22KB,22528,5,success,16082280,21.263,
+22KB,22528,6,success,16082268,21.532,
+22KB,22528,7,success,16082280,21.688,
+22KB,22528,8,success,16082280,21.360,
+22KB,22528,9,success,16082280,23.177,
+22KB,22528,10,success,16082280,21.652,
+22KB,22528,11,success,16082280,20.409,
+22KB,22528,12,success,16082280,21.318,
+22KB,22528,13,success,16082280,22.572,
+22KB,22528,14,success,16082268,21.305,
+22KB,22528,15,success,16082280,20.452,
+22KB,22528,16,success,16082280,23.302,
+22KB,22528,17,success,16082280,21.076,
+22KB,22528,18,success,16082280,20.733,
+22KB,22528,19,success,16082280,21.964,
+22KB,22528,20,success,16082268,21.208,
+22KB,22528,21,success,16082268,23.121,
+22KB,22528,22,success,16082280,22.530,
+22KB,22528,23,success,16082268,21.894,
+22KB,22528,24,success,16082280,22.485,
+22KB,22528,25,success,16082280,23.548,
+22KB,22528,26,success,16082280,22.344,
+22KB,22528,27,success,16082280,23.344,
+22KB,22528,28,success,16082280,24.346,
+22KB,22528,29,success,16082280,24.637,
+22KB,22528,30,success,16082280,23.779,
+23KB,23552,1,failed,,11.564,"Transaction ran out of gas"
+23KB,23552,2,failed,,11.310,"Transaction ran out of gas"
+23KB,23552,3,failed,,11.795,"Transaction ran out of gas"
+23KB,23552,4,failed,,12.520,"Transaction ran out of gas"
+23KB,23552,5,failed,,11.639,"Transaction ran out of gas"
+23KB,23552,6,failed,,11.323,"Transaction ran out of gas"
+23KB,23552,7,failed,,10.741,"Transaction ran out of gas"
+23KB,23552,8,failed,,11.774,"Transaction ran out of gas"
+23KB,23552,9,failed,,10.978,"Transaction ran out of gas"
+23KB,23552,10,failed,,11.405,"Transaction ran out of gas"
+23KB,23552,11,failed,,12.727,"Transaction ran out of gas"
+23KB,23552,12,failed,,10.831,"Transaction ran out of gas"
+23KB,23552,13,failed,,11.227,"Transaction ran out of gas"
+23KB,23552,14,failed,,11.975,"Transaction ran out of gas"
+23KB,23552,15,failed,,10.657,"Transaction ran out of gas"
+23KB,23552,16,failed,,11.204,"Transaction ran out of gas"
+23KB,23552,17,failed,,10.818,"Transaction ran out of gas"
+23KB,23552,18,failed,,10.530,"Transaction ran out of gas"
+23KB,23552,19,failed,,11.236,"Transaction ran out of gas"
+23KB,23552,20,failed,,11.049,"Transaction ran out of gas"
+23KB,23552,21,failed,,10.316,"Transaction ran out of gas"
+23KB,23552,22,failed,,12.097,"Transaction ran out of gas"
+23KB,23552,23,failed,,11.777,"Transaction ran out of gas"
+23KB,23552,24,failed,,11.530,"Transaction ran out of gas"
+23KB,23552,25,failed,,10.611,"Transaction ran out of gas"
+23KB,23552,26,failed,,12.505,"Transaction ran out of gas"
+23KB,23552,27,failed,,11.038,"Transaction ran out of gas"
+23KB,23552,28,failed,,10.244,"Transaction ran out of gas"
+23KB,23552,29,failed,,10.728,"Transaction ran out of gas"
+23KB,23552,30,failed,,11.720,"Transaction ran out of gas"
+24KB,24576,1,failed,,11.444,"Transaction ran out of gas"
+24KB,24576,2,failed,,12.489,"Transaction ran out of gas"
+24KB,24576,3,failed,,16.720,"Transaction ran out of gas"
+24KB,24576,4,failed,,14.298,"Transaction ran out of gas"
+24KB,24576,5,failed,,16.661,"Transaction ran out of gas"
+24KB,24576,6,failed,,16.357,"Transaction ran out of gas"
+24KB,24576,7,failed,,14.544,"Transaction ran out of gas"
+24KB,24576,8,failed,,15.368,"Transaction ran out of gas"
+24KB,24576,9,failed,,16.248,"Transaction ran out of gas"
+24KB,24576,10,failed,,19.451,"Transaction ran out of gas"
+24KB,24576,11,failed,,15.093,"Transaction ran out of gas"
+24KB,24576,12,failed,,20.454,"Transaction ran out of gas"
+24KB,24576,13,failed,,18.947,"Transaction ran out of gas"
+24KB,24576,14,failed,,16.477,"Transaction ran out of gas"
+24KB,24576,15,failed,,18.942,"Transaction ran out of gas"
+24KB,24576,16,failed,,10.968,"Transaction ran out of gas"
+24KB,24576,17,failed,,13.363,"Transaction ran out of gas"
+24KB,24576,18,failed,,13.556,"Transaction ran out of gas"
+24KB,24576,19,failed,,14.868,"Transaction ran out of gas"
+24KB,24576,20,failed,,16.721,"Transaction ran out of gas"
+24KB,24576,21,failed,,22.896,"Transaction ran out of gas"
+24KB,24576,22,failed,,17.604,"Transaction ran out of gas"
+24KB,24576,23,failed,,13.154,"Transaction ran out of gas"
+24KB,24576,24,failed,,15.912,"Transaction ran out of gas"
+24KB,24576,25,failed,,14.635,"Transaction ran out of gas"
+24KB,24576,26,failed,,13.443,"Transaction ran out of gas"
+24KB,24576,27,failed,,12.618,"Transaction ran out of gas"
+24KB,24576,28,failed,,13.852,"Transaction ran out of gas"
+24KB,24576,29,failed,,12.912,"Transaction ran out of gas"
+24KB,24576,30,failed,,12.332,"Transaction ran out of gas"

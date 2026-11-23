@@ -1,0 +1,58 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum StorageArchitecture {
+  ONCHAIN
+  IPFS
+  HYBRID
+}
+
+enum OperationType {
+  UPLOAD
+  RETRIEVE
+}
+
+enum OperationStatus {
+  SUCCESS
+  FAILED
+}
+
+model StorageFile {
+  id              String              @id @default(cuid())
+  fileName        String
+  mimeType        String
+  fileSize        Int
+  architecture   StorageArchitecture
+  storageId       String?             @unique
+  cid             String?             
+  sha256          String
+  transactionHash String?
+  gasUsed         String?
+  blockNumber     Int?
+  pinned           Boolean?
+  createdAt       DateTime            @default(now())
+  operations      StorageOperation[]
+}
+
+model StorageOperation {
+  id                String          @id @default(cuid())
+  fileId            String
+  type              OperationType
+  status            OperationStatus
+  durationMs        Float?
+  integrityVerified Boolean?
+  errorMessage      String?
+  createdAt         DateTime        @default(now())
+
+  file StorageFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+  @@index([fileId])
+  @@index([createdAt])
+}

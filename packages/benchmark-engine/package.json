@@ -1,0 +1,14 @@
+{
+  "name": "@dappstoragelab/benchmark-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "benchmark:ipfs": "tsx src/ipfs/ipfs-benchmark.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "tsx": "^4.20.0",
+    "typescript": "^6.0.0"
+  }
+}

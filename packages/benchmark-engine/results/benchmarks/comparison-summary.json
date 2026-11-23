@@ -1,0 +1,406 @@
+{
+  "title": "DAppStorageLab - Comparative Benchmark Analysis",
+  "generated_at": "2026-11-21T17:44:07.469Z",
+  "repetitions_per_dataset": 30,
+  "architectures": [
+    "On-chain",
+    "IPFS",
+    "Hybrid"
+  ],
+  "methodology": {
+    "onchain": "Full file content stored and retrieved from a smart contract.",
+    "ipfs": "File uploaded to and downloaded from a local IPFS Kubo node.",
+    "hybrid": "File stored on IPFS, CID recorded on blockchain, then retrieved.",
+    "note": "End-to-end measurements cover different operations across architectures and must not be interpreted as perfectly equivalent."
+  },
+  "datasets": [
+    {
+      "dataset": "1KB",
+      "size_bytes": 1024,
+      "onchain": {
+        "total_runs": 30,
+        "successful_runs": 30,
+        "failed_runs": 0,
+        "success_rate_percent": 100,
+        "integrity_rate_percent": 100,
+        "gas": {
+          "mean": 818777.4,
+          "median": 818779,
+          "standard_deviation": 4.079215610874226,
+          "p95": 818779
+        },
+        "blockchain_write": {
+          "mean": 2.5659666666666667,
+          "median": 2.242,
+          "standard_deviation": 1.3348090121395226,
+          "p95": 4.753
+        },
+        "blockchain_read": {
+          "mean": 0.7634666666666664,
+          "median": 0.6265000000000001,
+          "standard_deviation": 0.4819831762854614,
+          "p95": 1.522
+        }
+      },
+      "ipfs": {
+        "total_runs": 30,
+        "successful_runs": 30,
+        "failed_runs": 0,
+        "success_rate_percent": 100,
+        "integrity_rate_percent": 100,
+        "upload": {
+          "mean": 25.819423333333315,
+          "median": 27.25759999999991,
+          "standard_deviation": 4.600000328890086,
+          "p95": 31.25870000000009
+        },
+        "download": {
+          "mean": 10.384983333333343,
+          "median": 12.657450000000068,
+          "standard_deviation": 5.792186041330953,
+          "p95": 17.166999999999916
+        },
+        "end_to_end": {
+          "mean": 36.231676666666665,
+          "median": 31.208049999999957,
+          "standard_deviation": 7.715319301739167,
+          "p95": 45.85080000000005
+        }
+      },
+      "hybrid": {
+        "total_runs": 30,
+        "successful_runs": 30,
+        "failed_runs": 0,
+        "success_rate_percent": 100,
+        "integrity_rate_percent": 100,
+        "gas": {
+          "mean": 138321.2,
+          "median": 138322,
+          "standard_deviation": 2.993325909419154,
+          "p95": 138322
+        },
+        "ipfs_upload": {
+          "mean": 27.725633333333334,
+          "median": 29.3465,
+          "standard_deviation": 7.733463279727195,
+          "p95": 34.564
+        },
+        "blockchain_write": {
+          "mean": 2.1151666666666666,
+          "median": 1.819,
+          "standard_deviation": 1.2321572974079062,
+          "p95": 3.493
+        },
+        "blockchain_read": {
+          "mean": 0.6188333333333333,
+          "median": 0.4425,
+          "standard_deviation": 0.5261734240934468,
+          "p95": 1.213
+        },
+        "ipfs_download": {
+          "mean": 12.289366666666666,
+          "median": 12.463000000000001,
+          "standard_deviation": 3.090893069252891,
+          "p95": 16.633
+        },
+        "end_to_end": {
+          "mean": 42.8521,
+          "median": 45.6305,
+          "standard_deviation": 7.973595267506371,
+          "p95": 52.856
+        }
+      }
+    },
+    {
+      "dataset": "10KB",
+      "size_bytes": 10240,
+      "onchain": {
+        "total_runs": 30,
+        "successful_runs": 30,
+        "failed_runs": 0,
+        "success_rate_percent": 100,
+        "integrity_rate_percent": 100,
+        "gas": {
+          "mean": 7359609.8,
+          "median": 7359611,
+          "standard_deviation": 3.5999999999999988,
+          "p95": 7359611
+        },
+        "blockchain_write": {
+          "mean": 9.405333333333335,
+          "median": 9.425,
+          "standard_deviation": 0.9374538329373286,
+          "p95": 10.894
+        },
+        "blockchain_read": {
+          "mean": 2.068866666666667,
+          "median": 2.026,
+          "standard_deviation": 0.18262123522623422,
+          "p95": 2.383
+        }
+      },
+      "ipfs": {
+        "total_runs": 30,
+        "successful_runs": 30,
+        "failed_runs": 0,
+        "success_rate_percent": 100,
+        "integrity_rate_percent": 100,
+        "upload": {
+          "mean": 26.871689999999983,
+          "median": 27.622449999999958,
+          "standard_deviation": 5.082975425040654,
+          "p95": 35.743600000000015
+        },
+        "download": {
+          "mean": 12.385913333333322,
+          "median": 15.15644999999995,
+          "standard_deviation": 5.751440475842144,
+          "p95": 18.248799999999846
+        },
+        "end_to_end": {
+          "mean": 39.287246666666675,
+          "median": 43.68364999999994,
+          "standard_deviation": 7.8910418021844055,
+          "p95": 46.74839999999995
+        }
+      },
+      "hybrid": {
+        "total_runs": 30,
+        "successful_runs": 30,
+        "failed_runs": 0,
+        "success_rate_percent": 100,
+        "integrity_rate_percent": 100,
+        "gas": {
+          "mean": 138322,
+          "median": 138322,
+          "standard_deviation": 0,
+          "p95": 138322
+        },
+        "ipfs_upload": {
+          "mean": 27.429999999999996,
+          "median": 29.5865,
+          "standard_deviation": 5.888992545418954,
+          "p95": 32.898
+        },
+        "blockchain_write": {
+          "mean": 1.7927666666666673,
+          "median": 1.6855,
+          "standard_deviation": 0.3654594079906671,
+          "p95": 2.725
+        },
+        "blockchain_read": {
+          "mean": 0.5090666666666667,
+          "median": 0.44,
+          "standard_deviation": 0.17570314611740895,
+          "p95": 0.981
+        },
+        "ipfs_download": {
+          "mean": 12.786933333333328,
+          "median": 12.622499999999999,
+          "standard_deviation": 2.262429106562728,
+          "p95": 15.777
+        },
+        "end_to_end": {
+          "mean": 42.67843333333333,
+          "median": 45.3875,
+          "standard_deviation": 6.186337724821977,
+          "p95": 47.218
+        }
+      }
+    },
+    {
+      "dataset": "100KB",
+      "size_bytes": 102400,
+      "onchain": {
+        "total_runs": 30,
+        "successful_runs": 0,
+        "failed_runs": 30,
+        "success_rate_percent": 0,
+        "integrity_rate_percent": null,
+        "gas": {
+          "mean": null,
+          "median": null,
+          "standard_deviation": null,
+          "p95": null
+        },
+        "blockchain_write": {
+          "mean": null,
+          "median": null,
+          "standard_deviation": null,
+          "p95": null
+        },
+        "blockchain_read": {
+          "mean": null,
+          "median": null,
+          "standard_deviation": null,
+          "p95": null
+        }
+      },
+      "ipfs": {
+        "total_runs": 30,
+        "successful_runs": 30,
+        "failed_runs": 0,
+        "success_rate_percent": 100,
+        "integrity_rate_percent": 100,
+        "upload": {
+          "mean": 25.191393333333295,
+          "median": 26.5157999999999,
+          "standard_deviation": 5.532859530052139,
+          "p95": 34.30479999999989
+        },
+        "download": {
+          "mean": 13.110543333333332,
+          "median": 14.842749999999796,
+          "standard_deviation": 5.71298741924531,
+          "p95": 20.073300000000017
+        },
+        "end_to_end": {
+          "mean": 38.38383666666664,
+          "median": 41.994399999999814,
+          "standard_deviation": 8.460722305906017,
+          "p95": 49.91769999999997
+        }
+      },
+      "hybrid": {
+        "total_runs": 30,
+        "successful_runs": 30,
+        "failed_runs": 0,
+        "success_rate_percent": 100,
+        "integrity_rate_percent": 100,
+        "gas": {
+          "mean": 138320,
+          "median": 138322,
+          "standard_deviation": 5.440588203494177,
+          "p95": 138322
+        },
+        "ipfs_upload": {
+          "mean": 26.445433333333327,
+          "median": 28.4455,
+          "standard_deviation": 5.050678123997036,
+          "p95": 32.204
+        },
+        "blockchain_write": {
+          "mean": 1.6805333333333337,
+          "median": 1.6455,
+          "standard_deviation": 0.2276517418241195,
+          "p95": 2.274
+        },
+        "blockchain_read": {
+          "mean": 0.4499333333333333,
+          "median": 0.409,
+          "standard_deviation": 0.09644477982532572,
+          "p95": 0.678
+        },
+        "ipfs_download": {
+          "mean": 12.30813333333333,
+          "median": 12.867999999999999,
+          "standard_deviation": 3.4280677913691004,
+          "p95": 18.696
+        },
+        "end_to_end": {
+          "mean": 41.61589999999999,
+          "median": 44.991,
+          "standard_deviation": 6.930518048698332,
+          "p95": 47.123
+        }
+      }
+    },
+    {
+      "dataset": "1MB",
+      "size_bytes": 1048576,
+      "onchain": {
+        "total_runs": 30,
+        "successful_runs": 0,
+        "failed_runs": 30,
+        "success_rate_percent": 0,
+        "integrity_rate_percent": null,
+        "gas": {
+          "mean": null,
+          "median": null,
+          "standard_deviation": null,
+          "p95": null
+        },
+        "blockchain_write": {
+          "mean": null,
+          "median": null,
+          "standard_deviation": null,
+          "p95": null
+        },
+        "blockchain_read": {
+          "mean": null,
+          "median": null,
+          "standard_deviation": null,
+          "p95": null
+        }
+      },
+      "ipfs": {
+        "total_runs": 30,
+        "successful_runs": 30,
+        "failed_runs": 0,
+        "success_rate_percent": 100,
+        "integrity_rate_percent": 100,
+        "upload": {
+          "mean": 29.389089999999957,
+          "median": 28.59044999999992,
+          "standard_deviation": 6.5476985796207146,
+          "p95": 40.434799999999996
+        },
+        "download": {
+          "mean": 26.46718666666675,
+          "median": 23.626999999999953,
+          "standard_deviation": 11.27962804111119,
+          "p95": 56.98319999999967
+        },
+        "end_to_end": {
+          "mean": 56.41998333333331,
+          "median": 54.51884999999993,
+          "standard_deviation": 13.599362340984516,
+          "p95": 80.28909999999996
+        }
+      },
+      "hybrid": {
+        "total_runs": 30,
+        "successful_runs": 30,
+        "failed_runs": 0,
+        "success_rate_percent": 100,
+        "integrity_rate_percent": 100,
+        "gas": {
+          "mean": 138321.6,
+          "median": 138322,
+          "standard_deviation": 2.1540659228537997,
+          "p95": 138322
+        },
+        "ipfs_upload": {
+          "mean": 33.818,
+          "median": 33.5165,
+          "standard_deviation": 7.344076170628952,
+          "p95": 50.089
+        },
+        "blockchain_write": {
+          "mean": 2.3914999999999997,
+          "median": 1.99,
+          "standard_deviation": 1.7022458253730568,
+          "p95": 3.427
+        },
+        "blockchain_read": {
+          "mean": 0.5558333333333334,
+          "median": 0.5125,
+          "standard_deviation": 0.1565984425919435,
+          "p95": 0.875
+        },
+        "ipfs_download": {
+          "mean": 24.774266666666662,
+          "median": 22.025,
+          "standard_deviation": 11.815964956880256,
+          "p95": 55.448
+        },
+        "end_to_end": {
+          "mean": 68.22729999999999,
+          "median": 65.49799999999999,
+          "standard_deviation": 14.541147128407717,
+          "p95": 92.14
+        }
+      }
+    }
+  ]
+}

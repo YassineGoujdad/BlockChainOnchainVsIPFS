@@ -1,0 +1,1 @@
+console.log("DAppStorageLab - Benchmark Engine initialized");
