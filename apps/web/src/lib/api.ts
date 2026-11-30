@@ -276,6 +276,8 @@ interface TripleResultBase {
   mimeType?: string;
   fileSize?: number;
   sha256?: string;
+  /** Server-side time spent on this architecture's upload, in ms. Also returned on failure (time until it failed). */
+  durationMs?: number;
 }
 
 export interface TripleOnChainResult extends TripleResultBase {
@@ -309,7 +311,7 @@ export interface TripleBenchmarkResults {
 export interface TripleBenchmarkResponse {
   fileName: string;
   fileSize: number;
-  /** Server-side wall-clock time for all three uploads together. No per-architecture timings are returned. */
+  /** Server-side wall-clock time for all three uploads together (they run one after another). */
   totalDurationMs: number;
   results: TripleBenchmarkResults;
 }
@@ -323,7 +325,11 @@ function normaliseTripleResult<T extends TripleResultBase>(value: unknown, label
   if (!isRecord(value)) {
     return { success: false, error: `No ${label} result was returned by the backend.` } as T;
   }
-  return { ...value, success: value.success === true } as T;
+  const durationMs =
+    typeof value.durationMs === "number" && Number.isFinite(value.durationMs) && value.durationMs >= 0
+      ? value.durationMs
+      : undefined;
+  return { ...value, success: value.success === true, durationMs } as T;
 }
 
 /** Extracts a readable message from a NestJS error body (`{ message, error, statusCode }`). */

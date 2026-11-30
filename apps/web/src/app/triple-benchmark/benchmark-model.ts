@@ -57,6 +57,27 @@ export function formatDuration(ms: number): string {
   return ms >= 1000 ? `${(ms / 1000).toFixed(2)} s` : `${ms.toFixed(0)} ms`;
 }
 
+/** Always in milliseconds (e.g. "1,234 ms"), so per-architecture timings compare at a glance. */
+export function formatMs(ms: number): string {
+  if (!Number.isFinite(ms)) return "—";
+  return `${Math.round(ms).toLocaleString()} ms`;
+}
+
+export interface ArchTiming {
+  arch: ArchId;
+  success: boolean;
+  /** Duration returned by the backend, or null when it was not returned. */
+  durationMs: number | null;
+}
+
+/** Per-architecture timings in display order, straight from the API response. */
+export function getArchTimings(results: TripleBenchmarkResults): ArchTiming[] {
+  return ARCH_ORDER.map((arch) => {
+    const { success, durationMs } = results[arch];
+    return { arch, success, durationMs: typeof durationMs === "number" ? durationMs : null };
+  });
+}
+
 /* ── Integrity verification ─────────────────────────────────── */
 
 export type IntegrityEntryStatus = "match" | "mismatch" | "missing" | "not-compared";

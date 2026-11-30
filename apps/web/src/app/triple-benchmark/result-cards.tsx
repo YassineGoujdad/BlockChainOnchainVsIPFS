@@ -11,7 +11,7 @@ import { Card, DataRow, IconTile } from "@/components/ui/card";
 import Badge from "@/components/ui/badge";
 import CopyableId from "@/components/ui/copyable-id";
 import { NA } from "@/components/ui/table";
-import { ARCH_META, ARCH_ORDER, parseGas, type ArchId } from "./benchmark-model";
+import { ARCH_META, ARCH_ORDER, formatMs, parseGas, type ArchId } from "./benchmark-model";
 
 type CardState = "running" | "success" | "failed";
 
@@ -40,6 +40,16 @@ function sizeValue(bytes: number | undefined) {
   );
 }
 
+function durationValue(ms: number | undefined) {
+  return typeof ms === "number" ? (
+    <span className="font-semibold tabular-nums text-ink" title={`${ms.toFixed(2)} ms (server-side)`}>
+      {formatMs(ms)}
+    </span>
+  ) : (
+    missing
+  );
+}
+
 function pinnedValue(pinned: boolean | undefined) {
   if (pinned === undefined) return missing;
   return (
@@ -51,6 +61,7 @@ function pinnedValue(pinned: boolean | undefined) {
 
 function onChainRows(r: TripleOnChainResult) {
   return [
+    ["Duration", durationValue(r.durationMs)],
     ["Data ID", idValue(r.dataId, "data ID")],
     ["Transaction hash", idValue(r.transactionHash, "transaction hash")],
     ["Gas used", gasValue(r.gasUsed)],
@@ -62,6 +73,7 @@ function onChainRows(r: TripleOnChainResult) {
 
 function ipfsRows(r: TripleIpfsResult) {
   return [
+    ["Duration", durationValue(r.durationMs)],
     ["CID", idValue(r.cid, "IPFS CID")],
     ["Pinned", pinnedValue(r.pinned)],
     ["File size", sizeValue(r.fileSize)],
@@ -71,6 +83,7 @@ function ipfsRows(r: TripleIpfsResult) {
 
 function hybridRows(r: TripleHybridResult) {
   return [
+    ["Duration", durationValue(r.durationMs)],
     ["File ID", idValue(r.fileId, "file ID")],
     ["CID", idValue(r.cid, "IPFS CID")],
     ["Transaction hash", idValue(r.transactionHash, "transaction hash")],
@@ -82,9 +95,9 @@ function hybridRows(r: TripleHybridResult) {
 }
 
 const ROW_LABELS: Record<ArchId, string[]> = {
-  onchain: ["Data ID", "Transaction hash", "Gas used", "Block number", "File size", "SHA-256"],
-  ipfs: ["CID", "Pinned", "File size", "SHA-256"],
-  hybrid: ["File ID", "CID", "Transaction hash", "Gas used", "Block number", "Pinned", "SHA-256"],
+  onchain: ["Duration", "Data ID", "Transaction hash", "Gas used", "Block number", "File size", "SHA-256"],
+  ipfs: ["Duration", "CID", "Pinned", "File size", "SHA-256"],
+  hybrid: ["Duration", "File ID", "CID", "Transaction hash", "Gas used", "Block number", "Pinned", "SHA-256"],
 };
 
 /* ── Card ──────────────────────────────────────────────────── */
@@ -143,11 +156,13 @@ function ArchitectureCard({ arch, state, results }: ArchitectureCardProps) {
 
   let rows: readonly (readonly [string, React.ReactNode])[] = [];
   let error: string | undefined;
+  let durationMs: number | undefined;
   if (results && state !== "running") {
     if (arch === "onchain") rows = onChainRows(results.onchain);
     else if (arch === "ipfs") rows = ipfsRows(results.ipfs);
     else rows = hybridRows(results.hybrid);
     error = results[arch].error;
+    durationMs = results[arch].durationMs;
   }
 
   return (
@@ -187,6 +202,12 @@ function ArchitectureCard({ arch, state, results }: ArchitectureCardProps) {
         ) : state === "failed" ? (
           <div className="py-2">
             <ErrorDetails message={error} />
+            {typeof durationMs === "number" && (
+              <p className="mt-2 text-xs leading-5 text-muted">
+                Failed after <span className="tabular-nums">{formatMs(durationMs)}</span>. Not a
+                completed-upload time, so it is excluded from the duration comparison.
+              </p>
+            )}
           </div>
         ) : (
           <div>
