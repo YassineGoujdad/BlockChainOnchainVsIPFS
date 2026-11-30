@@ -263,3 +263,144 @@ export async function getArchitectureStatistics(): Promise<
 export async function getAdvancedAnalysis(): Promise<AdvancedAnalysis> {
   return apiRequest<AdvancedAnalysis>('/statistics/advanced-analysis');
 }
+
+/* ──────────────────────────────────────────────────────────────
+   Triple Upload Benchmark — POST /triple-benchmark/upload
+   ────────────────────────────────────────────────────────────── */
+
+/** Fields every architecture may return. All optional: a failed upload only carries `error`. */
+interface TripleResultBase {
+  success: boolean;
+  error?: string;
+  fileName?: string;
+  mimeType?: string;
+  fileSize?: number;
+  sha256?: string;
+}
+
+export interface TripleOnChainResult extends TripleResultBase {
+  dataId?: string;
+  transactionHash?: string;
+  gasUsed?: string;
+  blockNumber?: number;
+}
+
+export interface TripleIpfsResult extends TripleResultBase {
+  cid?: string;
+  pinned?: boolean;
+}
+
+export interface TripleHybridResult extends TripleResultBase {
+  storageType?: string;
+  fileId?: string;
+  cid?: string;
+  transactionHash?: string;
+  gasUsed?: string;
+  blockNumber?: number;
+  pinned?: boolean;
+}
+
+export interface TripleBenchmarkResults {
+  onchain: TripleOnChainResult;
+  ipfs: TripleIpfsResult;
+  hybrid: TripleHybridResult;
+}
+
+export interface TripleBenchmarkResponse {
+  fileName: string;
+  fileSize: number;
+  /** Server-side wall-clock time for all three uploads together. No per-architecture timings are returned. */
+  totalDurationMs: number;
+  results: TripleBenchmarkResults;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** Coerces one architecture entry; a missing or malformed entry becomes an explicit failure. */
+function normaliseTripleResult<T extends TripleResultBase>(value: unknown, label: string): T {
+  if (!isRecord(value)) {
+    return { success: false, error: `No ${label} result was returned by the backend.` } as T;
+  }
+  return { ...value, success: value.success === true } as T;
+}
+
+/** Extracts a readable message from a NestJS error body (`{ message, error, statusCode }`). */
+async function readErrorMessage(response: Response): Promise<string> {
+  const fallback = `Request failed with status ${response.status}`;
+  try {
+    const text = await response.text();
+    if (!text) return fallback;
+    try {
+      const body: unknown = JSON.parse(text);
+      if (isRecord(body)) {
+        const message = body.message;
+        if (Array.isArray(message)) return message.join(", ");
+        if (typeof message === "string" && message) return message;
+      }
+    } catch {
+      /* not JSON — use raw text */
+    }
+    return text;
+  } catch {
+    return fallback;
+  }
+}
+
+/**
+ * Uploads one file and stores it with all three architectures (on-chain, IPFS, hybrid).
+ * Per-architecture failures are reported inside `results`; this only throws on
+ * network errors, non-2xx responses or an unrecognisable response body.
+ */
+export async function runTripleBenchmark(
+  file: File,
+  signal?: AbortSignal,
+): Promise<TripleBenchmarkResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  let response: Response;
+  try {
+    // No Content-Type header: the browser sets the multipart boundary.
+    response = await fetch(`${API_URL}/triple-benchmark/upload`, {
+      method: "POST",
+      body: formData,
+      signal,
+    });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") throw err;
+    throw new Error(
+      `Could not reach the API at ${API_URL}. Check that the backend is running and reachable.`,
+    );
+  }
+
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response));
+  }
+
+  let body: unknown;
+  try {
+    body = await response.json();
+  } catch {
+    throw new Error("The backend returned a response that is not valid JSON.");
+  }
+
+  if (!isRecord(body) || !isRecord(body.results)) {
+    throw new Error("Unexpected response format: the benchmark results are missing.");
+  }
+
+  return {
+    fileName: typeof body.fileName === "string" ? body.fileName : file.name,
+    fileSize: typeof body.fileSize === "number" ? body.fileSize : file.size,
+    totalDurationMs:
+      typeof body.totalDurationMs === "number" && Number.isFinite(body.totalDurationMs)
+        ? body.totalDurationMs
+        : NaN,
+    results: {
+      onchain: normaliseTripleResult<TripleOnChainResult>(body.results.onchain, "on-chain"),
+      ipfs: normaliseTripleResult<TripleIpfsResult>(body.results.ipfs, "IPFS"),
+      hybrid: normaliseTripleResult<TripleHybridResult>(body.results.hybrid, "hybrid"),
+    },
+  };
+}

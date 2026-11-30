@@ -9,6 +9,7 @@ import {
   Blocks,
   HardDrive,
   Network,
+  Layers3,
   X,
 } from "lucide-react";
 
@@ -19,6 +20,7 @@ import { cn } from "@/lib/utils";
 export const navigation = [
   { name: "Overview", icon: LayoutDashboard, href: "/" },
   { name: "Storage", icon: Database, href: "/storage" },
+  { name: "Triple Benchmark", icon: Layers3, href: "/triple-benchmark" },
   { name: "Comparison", icon: GitCompareArrows, href: "/comparison" },
   { name: "Benchmarks", icon: ChartNoAxesCombined, href: "/benchmarks" },
 ];
