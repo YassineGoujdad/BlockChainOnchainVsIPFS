@@ -13,7 +13,8 @@ export class TripleBenchmarkService {
     private readonly blockchainService: BlockchainService,
     private readonly ipfsService: IpfsService,
     private readonly hybridService: HybridService,
-  ) {}
+  ) { }
+
 
   async uploadFile(file: UploadedFile) {
     const startTime = performance.now();
@@ -21,32 +22,56 @@ export class TripleBenchmarkService {
     const results: Record<string, unknown> = {};
 
     // 1. ONCHAIN
+    const onchainStart = performance.now();
+
     try {
-      results.onchain = await this.blockchainService.storeFile(file);
+      const result = await this.blockchainService.storeFile(file);
+
+      results.onchain = {
+        ...result,
+        durationMs: performance.now() - onchainStart,
+      };
     } catch (error) {
       results.onchain = {
         success: false,
         error: error instanceof Error ? error.message : 'On-chain upload failed',
+        durationMs: performance.now() - onchainStart,
       };
     }
 
     // 2. IPFS
+    const ipfsStart = performance.now();
+
     try {
-      results.ipfs = await this.ipfsService.uploadFile(file);
+      const result = await this.ipfsService.uploadFile(file);
+
+      results.ipfs = {
+        ...result,
+        durationMs: performance.now() - ipfsStart,
+      };
     } catch (error) {
       results.ipfs = {
         success: false,
         error: error instanceof Error ? error.message : 'IPFS upload failed',
+        durationMs: performance.now() - ipfsStart,
       };
     }
 
     // 3. HYBRID
+    const hybridStart = performance.now();
+
     try {
-      results.hybrid = await this.hybridService.uploadFile(file);
+      const result = await this.hybridService.uploadFile(file);
+
+      results.hybrid = {
+        ...result,
+        durationMs: performance.now() - hybridStart,
+      };
     } catch (error) {
       results.hybrid = {
         success: false,
         error: error instanceof Error ? error.message : 'Hybrid upload failed',
+        durationMs: performance.now() - hybridStart,
       };
     }
 
@@ -57,4 +82,5 @@ export class TripleBenchmarkService {
       results,
     };
   }
+
 }
