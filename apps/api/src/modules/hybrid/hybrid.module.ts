@@ -9,5 +9,6 @@ import { BlockchainModule } from '../blockchain/blockchain.module.js';
   imports: [IpfsModule, BlockchainModule],
   controllers: [HybridController],
   providers: [HybridService],
+  exports: [HybridService],
 })
 export class HybridModule {}

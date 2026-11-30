@@ -7,6 +7,7 @@ import { IpfsModule } from './modules/ipfs/ipfs.module.js';
 import { HybridModule } from './modules/hybrid/hybrid.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { StatisticsModule } from './modules/statistics/statistics.module.js';
+import { TripleBenchmarkModule } from './modules/triple-benchmark/triple-benchmark.module.js';
 
 @Module({
   imports: [
@@ -18,7 +19,8 @@ import { StatisticsModule } from './modules/statistics/statistics.module.js';
     BlockchainModule,
     IpfsModule,
     HybridModule,
-    StatisticsModule
+    StatisticsModule,
+    TripleBenchmarkModule
   ],
   controllers: [AppController],
   providers: [AppService],
