@@ -1,26 +1,115 @@
 @import "tailwindcss";
 
+/* ──────────────────────────────────────────────────────────────
+   DAppStorageLab — light design system
+   All colours are exposed as Tailwind utilities via @theme
+   (e.g. bg-canvas, text-ink, border-line, text-onchain …).
+   ────────────────────────────────────────────────────────────── */
+
+@theme {
+  /* Typography */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo,
+    Consolas, monospace;
+
+  /* Surfaces */
+  --color-canvas: #f5f7fa;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8fafc;
+  --color-line: #e3e8ef;
+  --color-line-strong: #cfd7e2;
+
+  /* Text */
+  --color-ink: #0f1b2d;
+  --color-ink-soft: #334155;
+  --color-muted: #5b6b80;
+  --color-subtle: #8a98ab;
+
+  /* Brand */
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-soft: #eff4ff;
+
+  /* Semantic states */
+  --color-success: #059669;
+  --color-success-soft: #ecfdf5;
+  --color-success-line: #a7f3d0;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fef2f2;
+  --color-danger-line: #fecaca;
+  --color-warning: #d97706;
+  --color-warning-soft: #fffbeb;
+  --color-warning-line: #fde68a;
+  --color-info: #0284c7;
+  --color-info-soft: #f0f9ff;
+  --color-info-line: #bae6fd;
+
+  /* Storage architectures — keep in sync with lib/design-tokens.ts.
+     Mark colours validated for colour-vision deficiency (worst ΔE 10.9). */
+  --color-onchain: #3b82f6;
+  --color-onchain-strong: #1d4ed8;
+  --color-onchain-soft: #eff4ff;
+  --color-onchain-line: #bfd3fe;
+
+  --color-ipfs: #0d9488;
+  --color-ipfs-strong: #0f766e;
+  --color-ipfs-soft: #effcf9;
+  --color-ipfs-line: #99e6da;
+
+  --color-hybrid: #6d28d9;
+  --color-hybrid-strong: #5b21b6;
+  --color-hybrid-soft: #f5f2ff;
+  --color-hybrid-line: #d6c8fd;
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px rgba(15, 27, 45, 0.04), 0 1px 3px rgba(15, 27, 45, 0.04);
+  --shadow-card-hover: 0 2px 4px rgba(15, 27, 45, 0.04), 0 8px 24px rgba(15, 27, 45, 0.06);
+  --shadow-pop: 0 4px 12px rgba(15, 27, 45, 0.08), 0 16px 40px rgba(15, 27, 45, 0.1);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-feature-settings: "cv11", "ss01";
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: #dbe7ff;
+  color: var(--color-ink);
+}
+
+/* Consistent focus ring for keyboard users */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Numeric data reads better with aligned digits */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Recharts: remove default focus outline on click */
+.recharts-wrapper *:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

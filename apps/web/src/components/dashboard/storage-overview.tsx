@@ -6,7 +6,6 @@ import {
   Blocks,
   HardDrive,
   Network,
-  ArrowRight,
   CheckCircle2,
 } from "lucide-react";
 
@@ -14,14 +13,17 @@ import {
   getStatisticsOverview,
   type StatisticsOverview,
 } from "@/lib/api";
+import { ARCH_COLORS } from "@/lib/design-tokens";
+import { cn } from "@/lib/utils";
+import { Card } from "@/components/ui/card";
+import Badge from "@/components/ui/badge";
+import SectionHeader from "@/components/ui/section-header";
 
 const storageMethods = [
   {
     name: "On-chain Storage",
     description: "Store complete file data directly on the blockchain.",
     icon: Blocks,
-    color: "text-blue-400",
-    background: "bg-blue-500/10",
     details: "Solidity Smart Contract",
     architecture: "ONCHAIN" as const,
   },
@@ -29,8 +31,6 @@ const storageMethods = [
     name: "IPFS Storage",
     description: "Store files in a decentralized peer-to-peer network.",
     icon: HardDrive,
-    color: "text-purple-400",
-    background: "bg-purple-500/10",
     details: "InterPlanetary File System",
     architecture: "IPFS" as const,
   },
@@ -38,8 +38,6 @@ const storageMethods = [
     name: "Hybrid Storage",
     description: "Store files on IPFS and their CIDs on the blockchain.",
     icon: Network,
-    color: "text-emerald-400",
-    background: "bg-emerald-500/10",
     details: "IPFS + Blockchain",
     architecture: "HYBRID" as const,
   },
@@ -61,20 +59,15 @@ export default function StorageOverview() {
 
   return (
     <section>
-      <div className="mb-5 flex items-center justify-between">
-        <div>
-          <h2 className="text-lg font-semibold text-white">
-            Storage Architectures
-          </h2>
-          <p className="mt-1 text-sm text-slate-400">
-            Compare the three storage approaches
-          </p>
-        </div>
-      </div>
+      <SectionHeader
+        title="Storage Architectures"
+        description="Compare the three storage approaches"
+      />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {storageMethods.map((method) => {
           const Icon = method.icon;
+          const arch = ARCH_COLORS[method.architecture];
           const count = statistics
             ? statistics.filesByArchitecture[method.architecture]
             : null;
@@ -85,58 +78,64 @@ export default function StorageOverview() {
               : "0.0";
 
           return (
-            <div
+            <Card
               key={method.name}
-              className="rounded-xl border border-white/10 bg-[#111a2e] p-5 transition hover:border-white/20"
+              interactive
+              className={cn("relative overflow-hidden", arch.hoverBorder)}
             >
-              <div className="flex items-start justify-between">
-                <div className={`rounded-xl p-3 ${method.background}`}>
-                  <Icon size={24} className={method.color} />
+              <span className={cn("absolute inset-x-0 top-0 h-1", arch.solid)} aria-hidden />
+
+              <div className="flex items-start justify-between gap-3">
+                <div className={cn("flex h-11 w-11 items-center justify-center rounded-lg", arch.bg, arch.text)}>
+                  <Icon size={22} aria-hidden />
                 </div>
 
-                <span className="flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-400">
-                  <CheckCircle2 size={13} />
+                <Badge tone="success" icon={<CheckCircle2 size={12} aria-hidden />}>
                   Available
-                </span>
+                </Badge>
               </div>
 
-              <h3 className="mt-5 font-semibold text-white">
+              <h3 className="mt-4 text-base font-semibold text-ink">
                 {method.name}
               </h3>
 
-              <p className="mt-2 min-h-10 text-sm leading-relaxed text-slate-400">
+              <p className="mt-1 min-h-10 text-sm leading-5 text-muted">
                 {method.description}
               </p>
 
-              <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4">
-                <span className="text-xs text-slate-500">
-                  {method.details}
-                </span>
-                <ArrowRight size={16} className="text-slate-500" />
-              </div>
+              <p className={cn("mt-3 text-xs font-medium", arch.text)}>
+                {method.details}
+              </p>
 
-              <div className="mt-5">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-slate-400">
+              <div className="mt-5 border-t border-line pt-4">
+                <div className="flex items-baseline justify-between">
+                  <span className="text-sm text-muted">
                     Stored Files
                   </span>
-                  <span className="font-semibold text-white">
+                  <span className="tabular text-xl font-semibold text-ink">
                     {count === null ? "..." : count}
                   </span>
                 </div>
 
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/5">
+                <div
+                  className="mt-2.5 h-2 overflow-hidden rounded-full bg-surface-muted ring-1 ring-inset ring-line"
+                  role="progressbar"
+                  aria-valuenow={Number(percentage)}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label={`${method.name} share of stored files`}
+                >
                   <div
-                    className={`h-full rounded-full ${method.background.replace("/10", "")}`}
+                    className={cn("h-full rounded-full transition-[width] duration-500", arch.solid)}
                     style={{ width: `${percentage}%` }}
                   />
                 </div>
 
-                <p className="mt-2 text-xs text-slate-500">
-                  {percentage}% of total storage records
+                <p className="tabular mt-2 text-xs text-muted">
+                  <span className="font-semibold text-ink-soft">{percentage}%</span> of total storage records
                 </p>
               </div>
-            </div>
+            </Card>
           );
         })}
       </div>

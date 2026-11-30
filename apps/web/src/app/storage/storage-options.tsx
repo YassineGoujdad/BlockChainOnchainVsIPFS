@@ -3,8 +3,15 @@ import {
   Blocks,
   HardDrive,
   Network,
-  ArrowRight,
+  Check,
+  CheckCircle2,
 } from "lucide-react";
+
+import { ARCH_COLORS } from "@/lib/design-tokens";
+import { cn } from "@/lib/utils";
+import { Card } from "@/components/ui/card";
+import Badge from "@/components/ui/badge";
+import SectionHeader from "@/components/ui/section-header";
 
 const storageOptions = [
   {
@@ -14,7 +21,7 @@ const storageOptions = [
       "Store file content directly inside an Ethereum smart contract.",
     details: ["Solidity Smart Contract", "Permanent blockchain record"],
     icon: Blocks,
-    color: "blue",
+    architecture: "ONCHAIN" as const,
   },
   {
     id: "ipfs",
@@ -23,7 +30,7 @@ const storageOptions = [
       "Store files on IPFS and retrieve them using their Content Identifier.",
     details: ["Distributed file storage", "Content Addressing (CID)"],
     icon: HardDrive,
-    color: "cyan",
+    architecture: "IPFS" as const,
   },
   {
     id: "hybrid",
@@ -32,80 +39,57 @@ const storageOptions = [
       "Combine IPFS file storage with blockchain-based CID registration.",
     details: ["IPFS + Blockchain", "Verifiable CID registration"],
     icon: Network,
-    color: "purple",
+    architecture: "HYBRID" as const,
   },
 ];
-
-const colors = {
-  blue: {
-    icon: "bg-blue-500/10 text-blue-400",
-    border: "hover:border-blue-500/40",
-    button: "text-blue-400",
-  },
-  cyan: {
-    icon: "bg-cyan-500/10 text-cyan-400",
-    border: "hover:border-cyan-500/40",
-    button: "text-cyan-400",
-  },
-  purple: {
-    icon: "bg-purple-500/10 text-purple-400",
-    border: "hover:border-purple-500/40",
-    button: "text-purple-400",
-  },
-};
 
 export default function StorageOptions() {
   return (
     <section>
-      <div className="mb-5">
-        <h2 className="text-lg font-semibold text-white">
-          Choose Storage Architecture
-        </h2>
-        <p className="mt-1 text-sm text-slate-400">
-          Select an architecture to upload and retrieve your files.
-        </p>
-      </div>
+      <SectionHeader
+        title="Choose Storage Architecture"
+        description="Select an architecture to upload and retrieve your files."
+      />
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {storageOptions.map((option) => {
           const Icon = option.icon;
-          const style = colors[option.color as keyof typeof colors];
+          const arch = ARCH_COLORS[option.architecture];
 
           return (
-            <div
+            <Card
               key={option.id}
-              className={`rounded-xl border border-white/10 bg-[#111a2e] p-6 transition ${style.border}`}
+              interactive
+              className={cn("relative overflow-hidden", arch.hoverBorder)}
             >
-              <div className="flex items-center justify-between">
-                <div className={`rounded-lg p-3 ${style.icon}`}>
-                  <Icon size={24} />
+              <span className={cn("absolute inset-x-0 top-0 h-1", arch.solid)} aria-hidden />
+
+              <div className="flex items-center justify-between gap-3">
+                <div className={cn("flex h-11 w-11 items-center justify-center rounded-lg", arch.bg, arch.text)}>
+                  <Icon size={22} aria-hidden />
                 </div>
-                <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-400">
+                <Badge tone="success" icon={<CheckCircle2 size={12} aria-hidden />}>
                   Available
-                </span>
+                </Badge>
               </div>
 
-              <h3 className="mt-5 text-lg font-semibold text-white">
+              <h3 className="mt-4 text-base font-semibold text-ink">
                 {option.title}
               </h3>
 
-              <p className="mt-2 min-h-12 text-sm leading-6 text-slate-400">
+              <p className="mt-1 min-h-10 text-sm leading-5 text-muted">
                 {option.description}
               </p>
 
-              <div className="mt-5 space-y-2">
+              <ul className="mt-4 space-y-1.5 border-t border-line pt-4">
                 {option.details.map((detail) => (
-                  <p key={detail} className="text-xs text-slate-500">
-                    • {detail}
-                  </p>
+                  <li key={detail} className="flex items-center gap-2 text-sm text-ink-soft">
+                    <Check size={14} className={arch.text} aria-hidden />
+                    {detail}
+                  </li>
                 ))}
-              </div>
-
-              <div className={`mt-6 flex items-center gap-2 text-sm font-medium ${style.button}`}>
-                Select architecture
-                <ArrowRight size={16} />
-              </div>
-            </div>
+              </ul>
+            </Card>
           );
         })}
       </div>

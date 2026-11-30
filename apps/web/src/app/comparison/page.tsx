@@ -9,8 +9,8 @@ import {
   type AdvancedAnalysis,
   type StatisticalMetric
 } from "@/lib/api";
-import Sidebar from "@/components/layout/sidebar";
-import Header from "@/components/layout/header";
+import AppShell from "@/components/layout/app-shell";
+import { Trophy, Filter, Database, CalendarClock, Lightbulb } from "lucide-react";
 
 import {
   BarChart,
@@ -25,6 +25,43 @@ import {
   Legend,
 } from "recharts";
 
+import {
+  ARCH_COLORS,
+  CHART_COLORS,
+  DASHED,
+  TOOLTIP_STYLE,
+  TOOLTIP_LABEL_STYLE,
+  TOOLTIP_CURSOR,
+  TOOLTIP_LINE_CURSOR,
+  GRID_STYLE,
+  AXIS_PROPS,
+  LEGEND_PROPS,
+  toArchKey,
+  type ArchitectureKey,
+} from "@/lib/design-tokens";
+import { cn } from "@/lib/utils";
+import { Card, CardHeader, DataRow, IconTile } from "@/components/ui/card";
+import SectionHeader, { PageHeader } from "@/components/ui/section-header";
+import KpiCard from "@/components/ui/kpi-card";
+import ChartCard from "@/components/ui/chart-card";
+import ArchBadge, { ArchSwatch } from "@/components/ui/arch-badge";
+import { TableShell, Th, Td, trClass, NA } from "@/components/ui/table";
+import { Select } from "@/components/ui/form";
+import LoadingSpinner from "@/components/ui/loading-spinner";
+import ErrorAlert from "@/components/ui/error-alert";
+
+/* Shared, presentation-only chart props */
+const lineProps = {
+  type: "monotone" as const,
+  strokeWidth: 2,
+  dot: { r: 4, strokeWidth: 2, fill: "#ffffff" },
+  activeDot: { r: 5, strokeWidth: 2, stroke: "#ffffff" },
+};
+const barProps = { radius: [4, 4, 0, 0] as [number, number, number, number], maxBarSize: 36 };
+
+const ARCH_ORDER = ["onchain", "ipfs", "hybrid"] as const;
+const archKeyOf = (a: (typeof ARCH_ORDER)[number]): ArchitectureKey =>
+  a === "onchain" ? "ONCHAIN" : a === "ipfs" ? "IPFS" : "HYBRID";
 
 export default function ComparisonPage() {
   const [statistics, setStatistics] = useState<ArchitectureStatistics[]>([]);
@@ -129,816 +166,798 @@ export default function ComparisonPage() {
     hybridDownload: dataset.performance.hybrid.ipfs_download_ms,
   })) ?? [];
 
+  const kpiAccents = ["bg-primary", "bg-onchain", "bg-ipfs", "bg-hybrid"];
+  const bestKey = bestArchitecture ? toArchKey(bestArchitecture.name) : null;
+
   return (
-    <div className="min-h-screen bg-[#080e1b]">
-      <Sidebar />
+    <AppShell>
+      <PageHeader
+        title="Storage Comparison"
+        description="Compare On-chain, IPFS and Hybrid storage architectures."
+        action={
+          <div className="flex flex-wrap gap-2">
+            <ArchBadge arch="ONCHAIN" />
+            <ArchBadge arch="IPFS" />
+            <ArchBadge arch="HYBRID" />
+          </div>
+        }
+      />
 
-      <main className="ml-64 min-h-screen">
-        <Header />
+      {loading && (
+        <Card>
+          <LoadingSpinner label="Loading advanced analysis..." />
+        </Card>
+      )}
 
-        <div className="space-y-8 p-8">
+      {error && <ErrorAlert message={error} />}
+
+      {!loading && !error && analysis && (
+        <>
+          {/* ── Architecture Overview ─────────────────────────── */}
           <section>
-            <h1 className="text-2xl font-bold text-white">
-              Storage Comparison
-            </h1>
-            <p className="mt-2 text-sm text-slate-400">
-              Compare On-chain, IPFS and Hybrid storage architectures.
-            </p>
-          </section>
+            <SectionHeader title="Architecture Overview" />
 
-          {loading && (
-            <p className="text-sm text-slate-400">
-              Loading advanced analysis...
-            </p>
-          )}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {statistics.map((item) => {
+                const arch = ARCH_COLORS[item.architecture];
+                return (
+                  <Card key={item.architecture} className="relative overflow-hidden">
+                    <span className={cn("absolute inset-x-0 top-0 h-1", arch.solid)} aria-hidden />
 
-          {error && (
-            <p className="text-sm text-red-400">{error}</p>
-          )}
-
-          {!loading && !error && analysis && (
-            <>
-              <section className="space-y-4">
-                <h2 className="text-xl font-semibold text-white">
-                  Architecture Overview
-                </h2>
-
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                  {statistics.map((item) => (
-                    <div
-                      key={item.architecture}
-                      className="space-y-4 rounded-xl border border-slate-800 bg-[#0d1628] p-6"
-                    >
-                      <h3 className="text-lg font-semibold text-white">
-                        {item.architecture}
-                      </h3>
-
-                      <div className="space-y-3 text-sm">
-                        <p className="text-slate-400">
-                          Total files: <span className="text-white">{item.totalFiles}</span>
-                        </p>
-                        <p className="text-slate-400">
-                          Total operations: <span className="text-white">{item.totalOperations}</span>
-                        </p>
-                        <p className="text-slate-400">
-                          Uploads: <span className="text-white">{item.uploads}</span>
-                        </p>
-                        <p className="text-slate-400">
-                          Retrieves: <span className="text-white">{item.retrieves}</span>
-                        </p>
-                        <p className="text-slate-400">
-                          Success rate: <span className="text-emerald-400">{item.successRate}%</span>
-                        </p>
-                        <p className="text-slate-400">
-                          Average duration: <span className="text-white">{item.averageDuration} ms</span>
-                        </p>
-                        <p className="text-slate-400">
-                          Average gas: <span className="text-white">
-                            {item.averageGasUsed === null
-                              ? "N/A"
-                              : item.averageGasUsed.toLocaleString()}
-                          </span>
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <ArchBadge arch={item.architecture} />
+                        <h3 className="mt-2 text-base font-semibold text-ink">
+                          {item.architecture}
+                        </h3>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-xs font-medium text-muted">Success rate</p>
+                        <p className="tabular text-2xl font-semibold tracking-tight text-success">
+                          {item.successRate}%
                         </p>
                       </div>
                     </div>
-                  ))}
-                </div>
-              </section>
 
-              <section className="space-y-4">
-                <h2 className="text-xl font-semibold text-white">
-                  Benchmark Reliability
-                </h2>
+                    <div className="mt-4 border-t border-line pt-1">
+                      <DataRow label="Total files" value={item.totalFiles} />
+                      <DataRow label="Total operations" value={item.totalOperations} />
+                      <DataRow label="Uploads" value={item.uploads} />
+                      <DataRow label="Retrieves" value={item.retrieves} />
+                      <DataRow label="Average duration" value={`${item.averageDuration} ms`} />
+                      <DataRow
+                        label="Average gas"
+                        value={
+                          item.averageGasUsed === null
+                            ? <NA />
+                            : item.averageGasUsed.toLocaleString()
+                        }
+                      />
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          </section>
 
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-                  {analysis.datasets.map((dataset) => (
-                    <div
-                      key={dataset.dataset}
-                      className="rounded-xl border border-slate-800 bg-[#0d1628] p-5"
-                    >
-                      <h3 className="mb-4 font-semibold text-white">
-                        {dataset.dataset}
-                      </h3>
+          {/* ── Benchmark Reliability ─────────────────────────── */}
+          <section>
+            <SectionHeader title="Benchmark Reliability" description="Success rate per dataset and architecture." />
 
-                      {(
-                        ["onchain", "ipfs", "hybrid"] as const
-                      ).map((architecture) => (
-                        <div key={architecture} className="mb-3">
-                          <div className="mb-1 flex justify-between text-sm">
-                            <span className="capitalize text-slate-400">
-                              {architecture}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {analysis.datasets.map((dataset) => (
+                <Card key={dataset.dataset}>
+                  <div className="mb-4 flex items-center gap-2">
+                    <Database size={15} className="text-muted" aria-hidden />
+                    <h3 className="font-semibold text-ink">
+                      {dataset.dataset}
+                    </h3>
+                  </div>
+
+                  <div className="space-y-3.5">
+                    {ARCH_ORDER.map((architecture) => {
+                      const key = archKeyOf(architecture);
+                      return (
+                        <div key={architecture}>
+                          <div className="mb-1.5 flex items-center justify-between text-sm">
+                            <span className="flex items-center gap-2 text-ink-soft">
+                              <ArchSwatch arch={key} />
+                              {ARCH_COLORS[key].label}
                             </span>
-                            <span className="text-white">
+                            <span className="tabular font-semibold text-ink">
                               {dataset.reliability[architecture]}%
                             </span>
                           </div>
-                          <div className="h-2 overflow-hidden rounded-full bg-slate-800">
+                          <div className="h-2 overflow-hidden rounded-full bg-surface-muted ring-1 ring-inset ring-line">
                             <div
-                              className="h-full rounded-full bg-emerald-500"
+                              className={cn("h-full rounded-full", ARCH_COLORS[key].solid)}
                               style={{
                                 width: `${dataset.reliability[architecture]}%`,
                               }}
                             />
                           </div>
                         </div>
-                      ))}
-                    </div>
-                  ))}
-                </div>
-              </section>
-
-              <section className="space-y-4">
-                <h2 className="text-xl font-semibold text-white">
-                  Performance Comparison
-                </h2>
-                <div className="overflow-x-auto rounded-xl border border-slate-800 bg-[#0d1628]">
-                  <table className="w-full text-left text-sm">
-                    <thead className="border-b border-slate-800 text-slate-400">
-                      <tr>
-                        <th className="p-4">Dataset</th>
-                        <th className="p-4">On-chain write</th>
-                        <th className="p-4">On-chain read</th>
-                        <th className="p-4">IPFS upload</th>
-                        <th className="p-4">IPFS download</th>
-                        <th className="p-4">Hybrid upload</th>
-                        <th className="p-4">Hybrid download</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {analysis.datasets.map((dataset) => (
-                        <tr
-                          key={dataset.dataset}
-                          className="border-b border-slate-800 text-white"
-                        >
-                          {/* Dataset */}
-                          <td className="p-4 font-medium">
-                            {dataset.dataset}
-                          </td>
-
-                          {/* On-chain write */}
-                          <td className="p-4">
-                            {dataset.performance.onchain.blockchain_write_ms == null
-                              ? "N/A"
-                              : `${dataset.performance.onchain.blockchain_write_ms.toFixed(2)} ms`}
-                          </td>
-
-                          {/* On-chain read */}
-                          <td className="p-4">
-                            {dataset.performance.onchain.blockchain_read_ms == null
-                              ? "N/A"
-                              : `${dataset.performance.onchain.blockchain_read_ms.toFixed(2)} ms`}
-                          </td>
-
-                          {/* IPFS upload */}
-                          <td className="p-4">
-                            {dataset.performance.ipfs.upload_ms == null
-                              ? "N/A"
-                              : `${dataset.performance.ipfs.upload_ms.toFixed(2)} ms`}
-                          </td>
-
-                          {/* IPFS download */}
-                          <td className="p-4">
-                            {dataset.performance.ipfs.download_ms == null
-                              ? "N/A"
-                              : `${dataset.performance.ipfs.download_ms.toFixed(2)} ms`}
-                          </td>
-
-                          {/* Hybrid upload */}
-                          <td className="p-4">
-                            {dataset.performance.hybrid.ipfs_upload_ms == null
-                              ? "N/A"
-                              : `${dataset.performance.hybrid.ipfs_upload_ms.toFixed(2)} ms`}
-                          </td>
-
-                          {/* Hybrid download */}
-                          <td className="p-4">
-                            {dataset.performance.hybrid.ipfs_download_ms == null
-                              ? "N/A"
-                              : `${dataset.performance.hybrid.ipfs_download_ms.toFixed(2)} ms`}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                  {kpiData.map((kpi) => (
-                    <div
-                      key={kpi.label}
-                      className="rounded-xl border border-slate-800 bg-[#0d1628] p-5"
-                    >
-                      <p className="text-sm text-slate-400">
-                        {kpi.label}
-                      </p>
-
-                      <p className="mt-3 text-3xl font-bold text-white">
-                        {kpi.value}
-                        {kpi.suffix}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="mb-6 rounded-xl border border-slate-800 bg-[#0d1628] p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                      <p className="text-sm text-slate-400">
-                        Best Architecture by Reliability
-                      </p>
-
-                      <h2 className="mt-2 text-2xl font-bold text-white">
-                        {bestArchitecture?.name ?? "N/A"}
-                      </h2>
-                    </div>
-
-                    <div className="text-right">
-                      <p className="text-sm text-slate-400">
-                        Average Reliability
-                      </p>
-
-                      <p className="mt-2 text-2xl font-bold text-emerald-400">
-                        {bestArchitecture?.value.toFixed(1) ?? "N/A"}%
-                      </p>
-                    </div>
+                      );
+                    })}
                   </div>
-                </div>
+                </Card>
+              ))}
+            </div>
+          </section>
 
-                <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-800 bg-[#0d1628] p-5">
-                  <div>
-                    <h2 className="font-semibold text-white">
-                      Dataset Filter
+          {/* ── Performance Comparison ────────────────────────── */}
+          <section className="space-y-6">
+            <SectionHeader
+              className="mb-0"
+              title="Performance Comparison"
+              description="Mean latency per dataset (ms)."
+            />
+
+            <TableShell>
+              <thead>
+                <tr>
+                  <Th className="border-b-0" />
+                  <Th className="border-b-0 border-l border-line" align="right">
+                    <span className="inline-flex items-center gap-1.5 normal-case tracking-normal text-ink-soft">
+                      <ArchSwatch arch="ONCHAIN" /> On-chain
+                    </span>
+                  </Th>
+                  <Th className="border-b-0" />
+                  <Th className="border-b-0 border-l border-line" align="right">
+                    <span className="inline-flex items-center gap-1.5 normal-case tracking-normal text-ink-soft">
+                      <ArchSwatch arch="IPFS" /> IPFS
+                    </span>
+                  </Th>
+                  <Th className="border-b-0" />
+                  <Th className="border-b-0 border-l border-line" align="right">
+                    <span className="inline-flex items-center gap-1.5 normal-case tracking-normal text-ink-soft">
+                      <ArchSwatch arch="HYBRID" /> Hybrid
+                    </span>
+                  </Th>
+                  <Th className="border-b-0" />
+                </tr>
+                <tr>
+                  <Th>Dataset</Th>
+                  <Th align="right" className="border-l border-line">On-chain write</Th>
+                  <Th align="right">On-chain read</Th>
+                  <Th align="right" className="border-l border-line">IPFS upload</Th>
+                  <Th align="right">IPFS download</Th>
+                  <Th align="right" className="border-l border-line">Hybrid upload</Th>
+                  <Th align="right">Hybrid download</Th>
+                </tr>
+              </thead>
+              <tbody>
+                {analysis.datasets.map((dataset) => (
+                  <tr key={dataset.dataset} className={trClass}>
+                    {/* Dataset */}
+                    <Td className="font-semibold text-ink">
+                      {dataset.dataset}
+                    </Td>
+
+                    {/* On-chain write */}
+                    <Td align="right" className="border-l border-line">
+                      {dataset.performance.onchain.blockchain_write_ms == null
+                        ? <NA />
+                        : `${dataset.performance.onchain.blockchain_write_ms.toFixed(2)} ms`}
+                    </Td>
+
+                    {/* On-chain read */}
+                    <Td align="right">
+                      {dataset.performance.onchain.blockchain_read_ms == null
+                        ? <NA />
+                        : `${dataset.performance.onchain.blockchain_read_ms.toFixed(2)} ms`}
+                    </Td>
+
+                    {/* IPFS upload */}
+                    <Td align="right" className="border-l border-line">
+                      {dataset.performance.ipfs.upload_ms == null
+                        ? <NA />
+                        : `${dataset.performance.ipfs.upload_ms.toFixed(2)} ms`}
+                    </Td>
+
+                    {/* IPFS download */}
+                    <Td align="right">
+                      {dataset.performance.ipfs.download_ms == null
+                        ? <NA />
+                        : `${dataset.performance.ipfs.download_ms.toFixed(2)} ms`}
+                    </Td>
+
+                    {/* Hybrid upload */}
+                    <Td align="right" className="border-l border-line">
+                      {dataset.performance.hybrid.ipfs_upload_ms == null
+                        ? <NA />
+                        : `${dataset.performance.hybrid.ipfs_upload_ms.toFixed(2)} ms`}
+                    </Td>
+
+                    {/* Hybrid download */}
+                    <Td align="right">
+                      {dataset.performance.hybrid.ipfs_download_ms == null
+                        ? <NA />
+                        : `${dataset.performance.hybrid.ipfs_download_ms.toFixed(2)} ms`}
+                    </Td>
+                  </tr>
+                ))}
+              </tbody>
+            </TableShell>
+
+            {/* Dataset filter — applies to everything below it */}
+            <Card padding="sm" className="flex flex-wrap items-center justify-between gap-4 px-5">
+              <div className="flex items-center gap-3">
+                <IconTile size="sm" className="bg-primary-soft text-primary">
+                  <Filter size={16} aria-hidden />
+                </IconTile>
+                <div>
+                  <h2 className="text-sm font-semibold text-ink">
+                    Dataset Filter
+                  </h2>
+                  <p className="text-sm text-muted">
+                    Select a file size to analyze.
+                  </p>
+                </div>
+              </div>
+              <Select
+                aria-label="Dataset filter"
+                value={selectedDataset}
+                onChange={(e) => setSelectedDataset(e.target.value)}
+                wrapperClassName="w-full sm:w-48"
+              >
+                <option value="ALL">All datasets</option>
+                <option value="1KB">1 KB</option>
+                <option value="10KB">10 KB</option>
+                <option value="100KB">100 KB</option>
+                <option value="1MB">1 MB</option>
+              </Select>
+            </Card>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {kpiData.map((kpi, index) => (
+                <KpiCard
+                  key={kpi.label}
+                  title={kpi.label}
+                  value={kpi.value}
+                  unit={kpi.suffix || undefined}
+                  accentClassName={kpiAccents[index]}
+                />
+              ))}
+            </div>
+
+            <Card className="flex flex-wrap items-center justify-between gap-4 border-success-line bg-gradient-to-r from-success-soft to-surface">
+              <div className="flex items-center gap-4">
+                <IconTile size="lg" className="bg-surface text-success shadow-card ring-1 ring-success-line">
+                  <Trophy size={20} aria-hidden />
+                </IconTile>
+                <div>
+                  <p className="text-sm font-medium text-muted">
+                    Best Architecture by Reliability
+                  </p>
+
+                  <div className="mt-1 flex items-center gap-2.5">
+                    <h2 className="text-2xl font-semibold tracking-tight text-ink">
+                      {bestArchitecture?.name ?? "N/A"}
                     </h2>
-                    <p className="text-sm text-slate-400">
-                      Select a file size to analyze.
-                    </p>
-                  </div>
-                  <select
-                    value={selectedDataset}
-                    onChange={(e) => setSelectedDataset(e.target.value)}
-                    className="rounded-lg border border-slate-700 bg-[#080e1b] px-4 py-2 text-white outline-none"
-                  >
-                    <option value="ALL">All datasets</option>
-                    <option value="1KB">1 KB</option>
-                    <option value="10KB">10 KB</option>
-                    <option value="100KB">100 KB</option>
-                    <option value="1MB">1 MB</option>
-                  </select>
-
-                </div>
-
-                <div className="mb-8 rounded-xl border border-slate-800 bg-[#0d1628] p-6">
-                  <h2 className="mb-2 text-lg font-semibold text-white">
-                    Storage Latency Comparison
-                  </h2>
-
-                  <p className="mb-6 text-sm text-slate-400">
-                    Upload and retrieval latency across different file sizes (ms).
-                  </p>
-
-                  <div className="h-[400px] w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <LineChart
-                        data={latencyData}
-                        margin={{ top: 10, right: 20, left: 10, bottom: 10 }}
-                      >
-                        <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-
-                        <XAxis
-                          dataKey="dataset"
-                          stroke="#94a3b8"
-                        />
-
-                        <YAxis
-                          stroke="#94a3b8"
-                          label={{
-                            value: "Latency (ms)",
-                            angle: -90,
-                            position: "insideLeft",
-                            fill: "#94a3b8",
-                          }}
-                        />
-
-                        <Tooltip
-                          contentStyle={{
-                            backgroundColor: "#0f172a",
-                            border: "1px solid #334155",
-                            borderRadius: "8px",
-                            color: "#fff",
-                          }}
-                        />
-
-                        <Legend />
-
-                        <Line
-                          type="monotone"
-                          dataKey="onchainWrite"
-                          name="On-chain Upload"
-                          stroke="#3b82f6"
-                          strokeWidth={2}
-                          connectNulls={false}
-                        />
-
-                        <Line
-                          type="monotone"
-                          dataKey="onchainRead"
-                          name="On-chain Retrieval"
-                          stroke="#60a5fa"
-                          strokeWidth={2}
-                          connectNulls={false}
-                        />
-
-                        <Line
-                          type="monotone"
-                          dataKey="ipfsUpload"
-                          name="IPFS Upload"
-                          stroke="#10b981"
-                          strokeWidth={2}
-                        />
-
-                        <Line
-                          type="monotone"
-                          dataKey="ipfsDownload"
-                          name="IPFS Retrieval"
-                          stroke="#34d399"
-                          strokeWidth={2}
-                        />
-
-                        <Line
-                          type="monotone"
-                          dataKey="hybridUpload"
-                          name="Hybrid Upload"
-                          stroke="#f59e0b"
-                          strokeWidth={2}
-                        />
-
-                        <Line
-                          type="monotone"
-                          dataKey="hybridDownload"
-                          name="Hybrid Retrieval"
-                          stroke="#fbbf24"
-                          strokeWidth={2}
-                        />
-                      </LineChart>
-                    </ResponsiveContainer>
+                    {bestKey && <ArchBadge arch={bestKey} />}
                   </div>
                 </div>
+              </div>
 
-                <div className="mb-8 rounded-xl border border-slate-800 bg-[#0d1628] p-6">
-                  <h2 className="mb-2 text-lg font-semibold text-white">
-                    Storage Reliability by File Size
-                  </h2>
+              <div className="text-right">
+                <p className="text-sm font-medium text-muted">
+                  Average Reliability
+                </p>
 
-                  <p className="mb-6 text-sm text-slate-400">
-                    Success rate across different file sizes (%).
-                  </p>
+                <p className="tabular mt-1 text-2xl font-semibold tracking-tight text-success">
+                  {bestArchitecture?.value.toFixed(1) ?? "N/A"}%
+                </p>
+              </div>
+            </Card>
 
-                  <div className="h-[350px] w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={scalabilityData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
+            <ChartCard
+              title="Storage Latency Comparison"
+              description="Upload and retrieval latency across different file sizes (ms). Solid = upload, dashed = retrieval."
+              heightClassName="h-[400px]"
+            >
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart
+                  data={latencyData}
+                  margin={{ top: 10, right: 20, left: 10, bottom: 10 }}
+                >
+                  <CartesianGrid {...GRID_STYLE} />
 
-                        <XAxis dataKey="dataset" stroke="#94a3b8" />
+                  <XAxis dataKey="dataset" {...AXIS_PROPS} />
 
-                        <YAxis
-                          domain={[0, 100]}
-                          stroke="#94a3b8"
-                          tickFormatter={(value) => `${value}%`}
-                        />
+                  <YAxis
+                    {...AXIS_PROPS}
+                    label={{
+                      value: "Latency (ms)",
+                      angle: -90,
+                      position: "insideLeft",
+                      fill: "#5b6b80",
+                      fontSize: 12,
+                    }}
+                  />
 
-                        <Tooltip
-                          formatter={(value) => [`${value}%`, "Success rate"]}
-                          contentStyle={{
-                            backgroundColor: "#0f172a",
-                            border: "1px solid #334155",
-                            borderRadius: "8px",
-                            color: "#fff",
-                          }}
-                        />
+                  <Tooltip
+                    contentStyle={TOOLTIP_STYLE}
+                    labelStyle={TOOLTIP_LABEL_STYLE}
+                    cursor={TOOLTIP_LINE_CURSOR}
+                  />
 
-                        <Legend />
+                  <Legend {...LEGEND_PROPS} />
 
-                        <Bar dataKey="onchain" name="On-chain" fill="#3b82f6" />
-                        <Bar dataKey="ipfs" name="IPFS" fill="#10b981" />
-                        <Bar dataKey="hybrid" name="Hybrid" fill="#f59e0b" />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                </div>
+                  <Line
+                    {...lineProps}
+                    dataKey="onchainWrite"
+                    name="On-chain Upload"
+                    stroke={CHART_COLORS.onchain}
+                    connectNulls={false}
+                  />
 
-                <div className="mb-8 rounded-xl border border-slate-800 bg-[#0d1628] p-6">
-                  <h2 className="mb-2 text-lg font-semibold text-white">
-                    Gas Consumption Comparison
-                  </h2>
+                  <Line
+                    {...lineProps}
+                    dataKey="onchainRead"
+                    name="On-chain Retrieval"
+                    stroke={CHART_COLORS.onchain}
+                    strokeDasharray={DASHED}
+                    connectNulls={false}
+                  />
 
-                  <p className="mb-6 text-sm text-slate-400">
-                    Average gas used per transaction across file sizes.
-                  </p>
+                  <Line
+                    {...lineProps}
+                    dataKey="ipfsUpload"
+                    name="IPFS Upload"
+                    stroke={CHART_COLORS.ipfs}
+                  />
 
-                  <div className="h-[350px] w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={gasData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
+                  <Line
+                    {...lineProps}
+                    dataKey="ipfsDownload"
+                    name="IPFS Retrieval"
+                    stroke={CHART_COLORS.ipfs}
+                    strokeDasharray={DASHED}
+                  />
 
-                        <XAxis dataKey="dataset" stroke="#94a3b8" />
+                  <Line
+                    {...lineProps}
+                    dataKey="hybridUpload"
+                    name="Hybrid Upload"
+                    stroke={CHART_COLORS.hybrid}
+                  />
 
-                        <YAxis
-                          stroke="#94a3b8"
-                          tickFormatter={(value) =>
-                            `${(Number(value) / 1000000).toFixed(1)}M`
-                          }
-                          width={65}
-                        />
-                        <Tooltip
-                          formatter={(value) =>
-                            value == null
-                              ? ["N/A", "Gas"]
-                              : [Number(value).toLocaleString(), "Gas used"]
-                          }
-                          contentStyle={{
-                            backgroundColor: "#0f172a",
-                            border: "1px solid #334155",
-                            borderRadius: "8px",
-                            color: "#fff",
-                          }}
-                        />
+                  <Line
+                    {...lineProps}
+                    dataKey="hybridDownload"
+                    name="Hybrid Retrieval"
+                    stroke={CHART_COLORS.hybrid}
+                    strokeDasharray={DASHED}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </ChartCard>
 
-                        <Legend />
+            <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+              <ChartCard
+                title="Storage Reliability by File Size"
+                description="Success rate across different file sizes (%)."
+              >
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={scalabilityData} barGap={2} barCategoryGap="22%">
+                    <CartesianGrid {...GRID_STYLE} />
 
-                        <Bar dataKey="onchain" name="On-chain" fill="#3b82f6" />
-                        <Bar dataKey="hybrid" name="Hybrid" fill="#f59e0b" />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                </div>
+                    <XAxis dataKey="dataset" {...AXIS_PROPS} />
 
-                <div className="mb-8 rounded-xl border border-slate-800 bg-[#0d1628] p-6">
-                  <h2 className="mb-2 text-lg font-semibold text-white">
-                    Upload & Download Performance
-                  </h2>
+                    <YAxis
+                      domain={[0, 100]}
+                      {...AXIS_PROPS}
+                      tickFormatter={(value) => `${value}%`}
+                    />
 
-                  <p className="mb-6 text-sm text-slate-400">
-                    Comparison of IPFS and Hybrid transfer latency (ms).
-                  </p>
+                    <Tooltip
+                      formatter={(value, name) => [`${value}%`, `${name} success rate`]}
+                      contentStyle={TOOLTIP_STYLE}
+                      labelStyle={TOOLTIP_LABEL_STYLE}
+                      cursor={TOOLTIP_CURSOR}
+                    />
 
-                  <div className="h-[350px] w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <LineChart data={transferData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
+                    <Legend {...LEGEND_PROPS} />
 
-                        <XAxis dataKey="dataset" stroke="#94a3b8" />
+                    <Bar {...barProps} dataKey="onchain" name="On-chain" fill={CHART_COLORS.onchain} />
+                    <Bar {...barProps} dataKey="ipfs" name="IPFS" fill={CHART_COLORS.ipfs} />
+                    <Bar {...barProps} dataKey="hybrid" name="Hybrid" fill={CHART_COLORS.hybrid} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </ChartCard>
 
-                        <YAxis
-                          stroke="#94a3b8"
-                          tickFormatter={(value) => `${value} ms`}
-                        />
+              <ChartCard
+                title="Gas Consumption Comparison"
+                description="Average gas used per transaction across file sizes."
+              >
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={gasData} barGap={2} barCategoryGap="28%">
+                    <CartesianGrid {...GRID_STYLE} />
 
-                        <Tooltip
-                          formatter={(value) =>
-                            value == null ? "N/A" : `${Number(value).toFixed(2)} ms`
-                          }
-                          contentStyle={{
-                            backgroundColor: "#0f172a",
-                            border: "1px solid #334155",
-                            borderRadius: "8px",
-                            color: "#fff",
-                          }}
-                        />
+                    <XAxis dataKey="dataset" {...AXIS_PROPS} />
 
-                        <Legend />
+                    <YAxis
+                      {...AXIS_PROPS}
+                      tickFormatter={(value) =>
+                        `${(Number(value) / 1000000).toFixed(1)}M`
+                      }
+                      width={65}
+                    />
+                    <Tooltip
+                      formatter={(value, name) =>
+                        value == null
+                          ? ["N/A", `${name} gas`]
+                          : [Number(value).toLocaleString(), `${name} gas used`]
+                      }
+                      contentStyle={TOOLTIP_STYLE}
+                      labelStyle={TOOLTIP_LABEL_STYLE}
+                      cursor={TOOLTIP_CURSOR}
+                    />
 
-                        <Line
-                          type="monotone"
-                          dataKey="ipfsUpload"
-                          name="IPFS Upload"
-                          stroke="#10b981"
-                          strokeWidth={2}
-                        />
+                    <Legend {...LEGEND_PROPS} />
 
-                        <Line
-                          type="monotone"
-                          dataKey="hybridUpload"
-                          name="Hybrid Upload"
-                          stroke="#f59e0b"
-                          strokeWidth={2}
-                        />
+                    <Bar {...barProps} dataKey="onchain" name="On-chain" fill={CHART_COLORS.onchain} />
+                    <Bar {...barProps} dataKey="hybrid" name="Hybrid" fill={CHART_COLORS.hybrid} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </ChartCard>
+            </div>
 
-                        <Line
-                          type="monotone"
-                          dataKey="ipfsDownload"
-                          name="IPFS Download"
-                          stroke="#3b82f6"
-                          strokeWidth={2}
-                        />
-
-                        <Line
-                          type="monotone"
-                          dataKey="hybridDownload"
-                          name="Hybrid Download"
-                          stroke="#a78bfa"
-                          strokeWidth={2}
-                        />
-                      </LineChart>
-                    </ResponsiveContainer>
-                  </div>
-                </div>
-
-                <p className="text-xs text-slate-500">
+            <ChartCard
+              title="Upload & Download Performance"
+              description="Comparison of IPFS and Hybrid transfer latency (ms). Solid = upload, dashed = download."
+              footer={
+                <>
                   Values represent local benchmark measurements. On-chain
                   results for failed datasets are represented as zero
                   reliability; unavailable latency values are not displayed
                   in this report.
-                </p>
-              </section>
+                </>
+              }
+            >
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={transferData} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
+                  <CartesianGrid {...GRID_STYLE} />
 
-              <section className="space-y-4">
-                <h2 className="text-xl font-semibold text-white">
-                  Scalability Analysis
-                </h2>
+                  <XAxis dataKey="dataset" {...AXIS_PROPS} />
 
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                  {(
-                    ["onchain", "ipfs", "hybrid"] as const
-                  ).map((architecture) => {
-                    const result = analysis.scalability_analysis[architecture];
+                  <YAxis
+                    {...AXIS_PROPS}
+                    tickFormatter={(value) => `${value} ms`}
+                    width={70}
+                  />
 
-                    return (
-                      <div
-                        key={architecture}
-                        className="rounded-xl border border-slate-800 bg-[#0d1628] p-6"
+                  <Tooltip
+                    formatter={(value) =>
+                      value == null ? "N/A" : `${Number(value).toFixed(2)} ms`
+                    }
+                    contentStyle={TOOLTIP_STYLE}
+                    labelStyle={TOOLTIP_LABEL_STYLE}
+                    cursor={TOOLTIP_LINE_CURSOR}
+                  />
+
+                  <Legend {...LEGEND_PROPS} />
+
+                  <Line
+                    {...lineProps}
+                    dataKey="ipfsUpload"
+                    name="IPFS Upload"
+                    stroke={CHART_COLORS.ipfs}
+                  />
+
+                  <Line
+                    {...lineProps}
+                    dataKey="hybridUpload"
+                    name="Hybrid Upload"
+                    stroke={CHART_COLORS.hybrid}
+                  />
+
+                  <Line
+                    {...lineProps}
+                    dataKey="ipfsDownload"
+                    name="IPFS Download"
+                    stroke={CHART_COLORS.ipfs}
+                    strokeDasharray={DASHED}
+                  />
+
+                  <Line
+                    {...lineProps}
+                    dataKey="hybridDownload"
+                    name="Hybrid Download"
+                    stroke={CHART_COLORS.hybrid}
+                    strokeDasharray={DASHED}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </ChartCard>
+          </section>
+
+          {/* ── Scalability Analysis ──────────────────────────── */}
+          <section>
+            <SectionHeader title="Scalability Analysis" />
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              {ARCH_ORDER.map((architecture) => {
+                const result = analysis.scalability_analysis[architecture];
+                const key = archKeyOf(architecture);
+
+                return (
+                  <Card key={architecture} className="relative overflow-hidden">
+                    <span className={cn("absolute inset-y-0 left-0 w-1", ARCH_COLORS[key].solid)} aria-hidden />
+                    <ArchBadge arch={key} />
+                    <p className="mt-4 text-sm text-muted">
+                      Largest tested size with 100% success
+                    </p>
+                    <p className="tabular mt-1 text-2xl font-semibold tracking-tight text-ink">
+                      {result.maximum_tested_size_with_100_percent_success ?? "N/A"}
+                    </p>
+                    <div className="mt-4 border-t border-line pt-3">
+                      <p className="text-sm text-muted">
+                        First size with failures
+                      </p>
+                      <p
+                        className={cn(
+                          "mt-0.5 font-semibold",
+                          result.first_size_with_failures ? "text-danger" : "text-success",
+                        )}
                       >
-                        <h3 className="mb-4 font-semibold capitalize text-white">
-                          {architecture}
-                        </h3>
-                        <p className="text-sm text-slate-400">
-                          Largest tested size with 100% success
+                        {result.first_size_with_failures ?? "None"}
+                      </p>
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* ── Advanced Statistical Analysis ─────────────────── */}
+          <section>
+            <SectionHeader
+              title="Advanced Statistical Analysis"
+              description={selectedDataset === "ALL" ? "All datasets" : `Filtered: ${selectedDataset}`}
+            />
+
+            <TableShell>
+              <thead>
+                <tr>
+                  <Th>Dataset</Th>
+                  <Th>Architecture</Th>
+                  <Th>Metric</Th>
+                  <Th align="right">Mean</Th>
+                  <Th align="right">Median</Th>
+                  <Th align="right">Std Dev</Th>
+                  <Th align="right">P95</Th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {filteredDatasets.flatMap((dataset) => {
+                  const rows: {
+                    architecture: string;
+                    metrics: [string, StatisticalMetric | null][];
+                  }[] = [
+                      {
+                        architecture: "ONCHAIN",
+                        metrics: [
+                          ["Gas", dataset.statistical_analysis.onchain.gas],
+                          ["Blockchain Write", dataset.statistical_analysis.onchain.blockchain_write],
+                          ["Blockchain Read", dataset.statistical_analysis.onchain.blockchain_read],
+                        ],
+                      },
+                      {
+                        architecture: "IPFS",
+                        metrics: [
+                          ["Upload", dataset.statistical_analysis.ipfs.upload],
+                          ["Download", dataset.statistical_analysis.ipfs.download],
+                          ["End-to-End", dataset.statistical_analysis.ipfs.end_to_end],
+                        ],
+                      },
+                      {
+                        architecture: "HYBRID",
+                        metrics: [
+                          ["Gas", dataset.statistical_analysis.hybrid.gas],
+                          ["IPFS Upload", dataset.statistical_analysis.hybrid.ipfs_upload],
+                          ["Blockchain Write", dataset.statistical_analysis.hybrid.blockchain_write],
+                          ["Blockchain Read", dataset.statistical_analysis.hybrid.blockchain_read],
+                          ["IPFS Download", dataset.statistical_analysis.hybrid.ipfs_download],
+                          ["End-to-End", dataset.statistical_analysis.hybrid.end_to_end],
+                        ],
+                      },
+                    ];
+
+                  return rows.flatMap((group) =>
+                    group.metrics.map(([metric, stats]) => ({
+                      dataset: dataset.dataset,
+                      architecture: group.architecture,
+                      metric,
+                      stats,
+                    })),
+                  );
+                }).map((row) => {
+                  const key = toArchKey(row.architecture);
+                  return (
+                    <tr
+                      key={`${row.dataset}-${row.architecture}-${row.metric}`}
+                      className={trClass}
+                    >
+                      <Td className="font-medium text-ink">{row.dataset}</Td>
+                      <Td>
+                        {key ? <ArchBadge arch={key} size="sm" /> : row.architecture}
+                      </Td>
+                      <Td className="text-ink">{row.metric}</Td>
+                      <Td align="right">
+                        {row.stats?.mean == null ? <NA /> : row.stats.mean.toFixed(2)}
+                      </Td>
+                      <Td align="right">
+                        {row.stats?.median == null ? <NA /> : row.stats.median.toFixed(2)}
+                      </Td>
+                      <Td align="right">
+                        {row.stats?.standard_deviation == null
+                          ? <NA />
+                          : row.stats.standard_deviation.toFixed(2)}
+                      </Td>
+                      <Td align="right">
+                        {row.stats?.p95 == null ? <NA /> : row.stats.p95.toFixed(2)}
+                      </Td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </TableShell>
+          </section>
+
+          {/* ── Gas Analysis ──────────────────────────────────── */}
+          <section>
+            <SectionHeader title="Gas Analysis" />
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {analysis.datasets.map((dataset) => (
+                <Card key={dataset.dataset}>
+                  <h3 className="mb-2 flex items-center gap-2 font-semibold text-ink">
+                    <Database size={15} className="text-muted" aria-hidden />
+                    {dataset.dataset}
+                  </h3>
+                  <DataRow
+                    label={<span className="flex items-center gap-2"><ArchSwatch arch="ONCHAIN" />On-chain mean gas</span>}
+                    value={dataset.gas_analysis.onchain_mean_gas?.toLocaleString() ?? <NA />}
+                  />
+                  <DataRow
+                    label={<span className="flex items-center gap-2"><ArchSwatch arch="HYBRID" />Hybrid mean gas</span>}
+                    value={dataset.gas_analysis.hybrid_mean_gas?.toLocaleString() ?? <NA />}
+                  />
+                  <div className="mt-3 flex items-center justify-between rounded-lg bg-success-soft px-3 py-2">
+                    <span className="text-sm text-[#065f46]">Hybrid gas savings</span>
+                    <span className="tabular font-semibold text-success">
+                      {dataset.gas_analysis.hybrid_gas_savings_percent == null
+                        ? "N/A"
+                        : `${dataset.gas_analysis.hybrid_gas_savings_percent.toFixed(2)}%`}
+                    </span>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </section>
+
+          {/* ── Stability Analysis ────────────────────────────── */}
+          <section>
+            <SectionHeader
+              title="Stability Analysis"
+              description="Coefficient of Variation (CV) — lower values indicate more stable measurements."
+            />
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {analysis.datasets.map((dataset) => (
+                <Card key={dataset.dataset}>
+                  <h3 className="mb-2 flex items-center gap-2 font-semibold text-ink">
+                    <Database size={15} className="text-muted" aria-hidden />
+                    {dataset.dataset}
+                  </h3>
+                  {Object.entries(dataset.stability_analysis).map(
+                    ([metric, result]) => (
+                      <DataRow
+                        key={metric}
+                        label={<span className="capitalize">{metric.replaceAll("_", " ")}</span>}
+                        value={
+                          result.cv_percent === null
+                            ? <NA />
+                            : `${result.cv_percent.toFixed(2)}%`
+                        }
+                      />
+                    ),
+                  )}
+                </Card>
+              ))}
+            </div>
+          </section>
+
+          {/* ── Trend & Correlation ───────────────────────────── */}
+          <section className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+            <Card padding="lg">
+              <CardHeader title="Trend Analysis" description="Percentage change from the smallest to the largest dataset." />
+              <div>
+                {Object.entries(analysis.trend_analysis).map(
+                  ([metric, result]) => (
+                    <div
+                      key={metric}
+                      className="flex items-center justify-between gap-4 border-b border-line py-3 last:border-b-0"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium capitalize text-ink">
+                          {metric.replaceAll("_", " ")}
                         </p>
-                        <p className="mt-1 text-2xl font-bold text-white">
-                          {result.maximum_tested_size_with_100_percent_success ?? "N/A"}
-                        </p>
-                        <p className="mt-4 text-sm text-slate-400">
-                          First size with failures
-                        </p>
-                        <p className="mt-1 font-semibold text-white">
-                          {result.first_size_with_failures ?? "None"}
+                        <p className="text-xs text-muted">
+                          {result.first_dataset} → {result.last_dataset}
                         </p>
                       </div>
-                    );
-                  })}
-                </div>
-              </section>
-
-              {/* Advanced Statistical Analysis */}
-              <section className="space-y-4">
-                <h2 className="text-xl font-semibold text-white">
-                  Advanced Statistical Analysis
-                </h2>
-
-                <div className="overflow-x-auto rounded-xl border border-slate-800 bg-[#0d1628]">
-                  <table className="w-full text-left text-sm">
-                    <thead className="border-b border-slate-800 text-slate-400">
-                      <tr>
-                        <th className="p-4">Dataset</th>
-                        <th className="p-4">Architecture</th>
-                        <th className="p-4">Metric</th>
-                        <th className="p-4">Mean</th>
-                        <th className="p-4">Median</th>
-                        <th className="p-4">Std Dev</th>
-                        <th className="p-4">P95</th>
-                      </tr>
-                    </thead>
-
-                    <tbody>
-                      {filteredDatasets.flatMap((dataset) => {
-                        const rows: {
-                          architecture: string;
-                          metrics: [string, StatisticalMetric | null][];
-                        }[] = [
-                            {
-                              architecture: "ONCHAIN",
-                              metrics: [
-                                ["Gas", dataset.statistical_analysis.onchain.gas],
-                                ["Blockchain Write", dataset.statistical_analysis.onchain.blockchain_write],
-                                ["Blockchain Read", dataset.statistical_analysis.onchain.blockchain_read],
-                              ],
-                            },
-                            {
-                              architecture: "IPFS",
-                              metrics: [
-                                ["Upload", dataset.statistical_analysis.ipfs.upload],
-                                ["Download", dataset.statistical_analysis.ipfs.download],
-                                ["End-to-End", dataset.statistical_analysis.ipfs.end_to_end],
-                              ],
-                            },
-                            {
-                              architecture: "HYBRID",
-                              metrics: [
-                                ["Gas", dataset.statistical_analysis.hybrid.gas],
-                                ["IPFS Upload", dataset.statistical_analysis.hybrid.ipfs_upload],
-                                ["Blockchain Write", dataset.statistical_analysis.hybrid.blockchain_write],
-                                ["Blockchain Read", dataset.statistical_analysis.hybrid.blockchain_read],
-                                ["IPFS Download", dataset.statistical_analysis.hybrid.ipfs_download],
-                                ["End-to-End", dataset.statistical_analysis.hybrid.end_to_end],
-                              ],
-                            },
-                          ];
-
-                        return rows.flatMap((group) =>
-                          group.metrics.map(([metric, stats]) => ({
-                            dataset: dataset.dataset,
-                            architecture: group.architecture,
-                            metric,
-                            stats,
-                          })),
-                        );
-                      }).map((row, index) => (
-                        <tr
-                          key={`${row.dataset}-${row.architecture}-${row.metric}`}
-                          className="border-b border-slate-800 text-white"
-                        >
-                          <td className="p-4">{row.dataset}</td>
-                          <td className="p-4 font-medium">{row.architecture}</td>
-                          <td className="p-4 text-slate-300">{row.metric}</td>
-                          <td className="p-4">
-                            {row.stats?.mean == null ? "N/A" : row.stats.mean.toFixed(2)}
-                          </td>
-                          <td className="p-4">
-                            {row.stats?.median == null ? "N/A" : row.stats.median.toFixed(2)}
-                          </td>
-                          <td className="p-4">
-                            {row.stats?.standard_deviation == null
-                              ? "N/A"
-                              : row.stats.standard_deviation.toFixed(2)}
-                          </td>
-                          <td className="p-4">
-                            {row.stats?.p95 == null ? "N/A" : row.stats.p95.toFixed(2)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-
-              <section className="space-y-4">
-                <h2 className="text-xl font-semibold text-white">
-                  Gas Analysis
-                </h2>
-
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-                  {analysis.datasets.map((dataset) => (
-                    <div
-                      key={dataset.dataset}
-                      className="rounded-xl border border-slate-800 bg-[#0d1628] p-5"
-                    >
-                      <h3 className="mb-3 font-semibold text-white">
-                        {dataset.dataset}
-                      </h3>
-                      <p className="text-sm text-slate-400">
-                        On-chain mean gas
-                      </p>
-                      <p className="font-semibold text-white">
-                        {dataset.gas_analysis.onchain_mean_gas?.toLocaleString() ?? "N/A"}
-                      </p>
-                      <p className="mt-3 text-sm text-slate-400">
-                        Hybrid mean gas
-                      </p>
-                      <p className="font-semibold text-white">
-                        {dataset.gas_analysis.hybrid_mean_gas?.toLocaleString() ?? "N/A"}
-                      </p>
-                      <p className="mt-3 text-sm text-slate-400">
-                        Hybrid gas savings
-                      </p>
-                      <p className="font-semibold text-emerald-400">
-                        {dataset.gas_analysis.hybrid_gas_savings_percent == null
+                      <p className="tabular shrink-0 rounded-md bg-surface-muted px-2.5 py-1 text-sm font-semibold text-ink ring-1 ring-line">
+                        {result.percentage_change === null
                           ? "N/A"
-                          : `${dataset.gas_analysis.hybrid_gas_savings_percent.toFixed(2)}%`}
+                          : `${result.percentage_change > 0 ? "+" : ""}${result.percentage_change.toFixed(2)}%`}
                       </p>
                     </div>
-                  ))}
-                </div>
-              </section>
+                  ),
+                )}
+              </div>
+            </Card>
 
-              <section className="space-y-4">
-                <h2 className="text-xl font-semibold text-white">
-                  Stability Analysis (Coefficient of Variation)
-                </h2>
-
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                  {analysis.datasets.map((dataset) => (
+            <Card padding="lg">
+              <CardHeader title="Correlation Analysis" description="Pearson correlation coefficient." />
+              <div>
+                {Object.entries(analysis.correlation_analysis).map(
+                  ([metric, result]) => (
                     <div
-                      key={dataset.dataset}
-                      className="rounded-xl border border-slate-800 bg-[#0d1628] p-5"
+                      key={metric}
+                      className="flex items-center justify-between gap-4 border-b border-line py-3 last:border-b-0"
                     >
-                      <h3 className="mb-3 font-semibold text-white">
-                        {dataset.dataset}
-                      </h3>
-                      {Object.entries(dataset.stability_analysis).map(
-                        ([metric, result]) => (
-                          <div
-                            key={metric}
-                            className="flex justify-between gap-3 border-b border-slate-800 py-2 text-sm"
-                          >
-                            <span className="text-slate-400">{metric.replaceAll("_", " ")}</span>
-                            <span className="text-white">
-                              {result.cv_percent === null
-                                ? "N/A"
-                                : `${result.cv_percent.toFixed(2)}%`}
-                            </span>
-                          </div>
-                        ),
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </section>
-
-              <section className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-                <div className="space-y-4">
-                  <h2 className="text-xl font-semibold text-white">
-                    Trend Analysis
-                  </h2>
-                  <div className="rounded-xl border border-slate-800 bg-[#0d1628] p-5">
-                    {Object.entries(analysis.trend_analysis).map(
-                      ([metric, result]) => (
-                        <div
-                          key={metric}
-                          className="border-b border-slate-800 py-3"
-                        >
-                          <p className="text-sm capitalize text-slate-400">
-                            {metric.replaceAll("_", " ")}
-                          </p>
-                          <p className="mt-1 font-semibold text-white">
-                            {result.percentage_change === null
-                              ? "N/A"
-                              : `${result.percentage_change > 0 ? "+" : ""}${result.percentage_change.toFixed(2)}%`}
-                          </p>
-                          <p className="text-xs text-slate-500">
-                            {result.first_dataset} → {result.last_dataset}
-                          </p>
-                        </div>
-                      ),
-                    )}
-                  </div>
-                </div>
-
-                <div className="space-y-4">
-                  <h2 className="text-xl font-semibold text-white">
-                    Correlation Analysis
-                  </h2>
-                  <div className="rounded-xl border border-slate-800 bg-[#0d1628] p-5">
-                    {Object.entries(analysis.correlation_analysis).map(
-                      ([metric, result]) => (
-                        <div
-                          key={metric}
-                          className="border-b border-slate-800 py-3"
-                        >
-                          <p className="text-sm capitalize text-slate-400">
-                            {metric.replaceAll("_", " ")}
-                          </p>
-                          <p className="mt-1 font-semibold text-white">
-                            {result.pearson_correlation === null
-                              ? "Insufficient data"
-                              : result.pearson_correlation.toFixed(4)}
-                          </p>
-                          <p className="text-xs text-slate-500">
-                            {result.interpretation}
-                          </p>
-                        </div>
-                      ),
-                    )}
-                  </div>
-                </div>
-              </section>
-
-              <section className="space-y-4">
-                <h2 className="text-xl font-semibold text-white">
-                  Research Conclusions
-                </h2>
-                <div className="space-y-3">
-                  {analysis.conclusions.map((item) => (
-                    <div
-                      key={item.topic}
-                      className="rounded-xl border border-slate-800 bg-[#0d1628] p-5"
-                    >
-                      <h3 className="font-semibold text-white">
-                        {item.topic}
-                      </h3>
-                      <p className="mt-2 text-sm text-slate-400">
-                        {item.conclusion}
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium capitalize text-ink">
+                          {metric.replaceAll("_", " ")}
+                        </p>
+                        <p className="text-xs text-muted">
+                          {result.interpretation}
+                        </p>
+                      </div>
+                      <p className="tabular shrink-0 rounded-md bg-surface-muted px-2.5 py-1 font-mono text-sm font-semibold text-ink ring-1 ring-line">
+                        {result.pearson_correlation === null
+                          ? "Insufficient data"
+                          : result.pearson_correlation.toFixed(4)}
                       </p>
                     </div>
-                  ))}
-                </div>
-              </section>
+                  ),
+                )}
+              </div>
+            </Card>
+          </section>
 
-              <p className="text-xs text-slate-500">
-                Advanced report generated at: {new Date(analysis.generated_at).toLocaleString()}
-              </p>
-            </>
-          )}
-        </div>
-      </main>
-    </div>
+          {/* ── Research Conclusions ──────────────────────────── */}
+          <section>
+            <SectionHeader title="Research Conclusions" />
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+              {analysis.conclusions.map((item) => (
+                <Card key={item.topic} className="flex gap-4">
+                  <IconTile size="sm" className="bg-warning-soft text-warning">
+                    <Lightbulb size={16} aria-hidden />
+                  </IconTile>
+                  <div className="min-w-0">
+                    <h3 className="font-semibold text-ink">
+                      {item.topic}
+                    </h3>
+                    <p className="mt-1 text-sm leading-6 text-ink-soft">
+                      {item.conclusion}
+                    </p>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </section>
+
+          <p className="flex items-center gap-2 text-xs text-muted">
+            <CalendarClock size={14} aria-hidden />
+            Advanced report generated at: {new Date(analysis.generated_at).toLocaleString()}
+          </p>
+        </>
+      )}
+    </AppShell>
   );
 }

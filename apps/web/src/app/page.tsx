@@ -5,13 +5,14 @@ import { useEffect, useState } from "react";
 import {
   Database,
   ShieldCheck,
-  Fuel,
+  Activity,
   Clock,
+  FlaskConical,
 } from "lucide-react";
 
-import Sidebar from "@/components/layout/sidebar";
-import Header from "@/components/layout/header";
-import StatCard from "@/components/dashboard/stat-card";
+import AppShell from "@/components/layout/app-shell";
+import KpiCard from "@/components/ui/kpi-card";
+import SectionHeader, { PageHeader } from "@/components/ui/section-header";
 import StorageOverview from "@/components/dashboard/storage-overview";
 import SystemStatus from "@/components/dashboard/system-status";
 import {
@@ -38,92 +39,84 @@ export default function Home() {
     loading ? "..." : value?.toLocaleString() ?? "—";
 
   return (
-    <div className="min-h-screen bg-[#080e1b]">
-      <Sidebar />
+    <AppShell>
+      <PageHeader
+        title="Welcome to DAppStorageLab"
+        description="Reproducible benchmark platform for decentralized storage architectures."
+      />
 
-      <main className="ml-64 min-h-screen">
-        <Header />
+      <section>
+        <SectionHeader
+          title="Performance Overview"
+          description="Live statistics from PostgreSQL"
+        />
 
-        <div className="space-y-8 p-8">
-          <section>
-            <h1 className="text-2xl font-bold text-white">
-              Welcome to DAppStorageLab
-            </h1>
-            <p className="mt-2 text-sm text-slate-400">
-              Reproducible benchmark platform for decentralized storage
-              architectures.
-            </p>
-          </section>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <KpiCard
+            title="Total Files"
+            value={formatValue(statistics?.totalFiles)}
+            loading={loading}
+            description="Across 3 architectures"
+            icon={Database}
+            iconClassName="bg-primary-soft text-primary"
+          />
 
-          <section>
-            <div className="mb-5">
-              <h2 className="text-lg font-semibold text-white">
-                Performance Overview
-              </h2>
-              <p className="mt-1 text-sm text-slate-400">
-                Live statistics from PostgreSQL
-              </p>
-            </div>
+          <KpiCard
+            title="Success Rate"
+            value={
+              loading
+                ? "..."
+                : `${statistics?.successRate ?? 0}%`
+            }
+            loading={loading}
+            description="Successful operations"
+            icon={ShieldCheck}
+            iconClassName="bg-success-soft text-success"
+          />
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <StatCard
-                title="Total Files"
-                value={formatValue(statistics?.totalFiles)}
-                description="Across 3 architectures"
-                icon={Database}
-                iconColor="bg-blue-500/10 text-blue-400"
-              />
+          <KpiCard
+            title="Total Operations"
+            value={formatValue(statistics?.totalOperations)}
+            loading={loading}
+            description={`${statistics?.operationsByType.UPLOAD ?? 0} uploads · ${statistics?.operationsByType.RETRIEVE ?? 0} retrieves`}
+            icon={Activity}
+            iconClassName="bg-info-soft text-info"
+          />
 
-              <StatCard
-                title="Success Rate"
-                value={
-                  loading
-                    ? "..."
-                    : `${statistics?.successRate ?? 0}%`
-                }
-                description="Successful operations"
-                icon={ShieldCheck}
-                iconColor="bg-emerald-500/10 text-emerald-400"
-              />
-
-              <StatCard
-                title="Total Operations"
-                value={formatValue(statistics?.totalOperations)}
-                description={`${statistics?.operationsByType.UPLOAD ?? 0} uploads · ${statistics?.operationsByType.RETRIEVE ?? 0} retrieves`}
-                icon={Fuel}
-                iconColor="bg-purple-500/10 text-purple-400"
-              />
-
-              <StatCard
-                title="Average Duration"
-                value={
-                  loading
-                    ? "..."
-                    : `${statistics?.averageDuration ?? 0} ms`
-                }
-                description="Average operation latency"
-                icon={Clock}
-                iconColor="bg-amber-500/10 text-amber-400"
-              />
-            </div>
-          </section>
-
-          <StorageOverview />
-          <SystemStatus />
-
-          <section className="rounded-xl border border-blue-500/20 bg-blue-500/[0.05] p-6">
-            <h2 className="font-semibold text-white">
-              Research Objective
-            </h2>
-            <p className="mt-2 max-w-4xl text-sm leading-7 text-slate-400">
-              This platform evaluates the performance, gas consumption,
-              scalability, latency and reliability of three decentralized
-              storage architectures: direct on-chain storage, IPFS storage,
-              and hybrid IPFS-blockchain storage.
-            </p>
-          </section>
+          <KpiCard
+            title="Average Duration"
+            value={
+              loading
+                ? "..."
+                : `${statistics?.averageDuration ?? 0} ms`
+            }
+            loading={loading}
+            description="Average operation latency"
+            icon={Clock}
+            iconClassName="bg-warning-soft text-warning"
+          />
         </div>
-      </main>
-    </div>
+      </section>
+
+      <StorageOverview />
+      <SystemStatus />
+
+      <section className="flex flex-col gap-4 rounded-xl border border-onchain-line bg-primary-soft/60 p-5 sm:flex-row sm:items-start sm:p-6">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface text-primary shadow-card">
+          <FlaskConical size={19} aria-hidden />
+        </div>
+        <div>
+          <h2 className="font-semibold text-ink">
+            Research Objective
+          </h2>
+          <p className="mt-1.5 max-w-4xl text-sm leading-6 text-ink-soft">
+            This platform evaluates the performance, gas consumption,
+            scalability, latency and reliability of three decentralized
+            storage architectures: direct on-chain storage, IPFS storage,
+            and hybrid IPFS-blockchain storage.
+          </p>
+        </div>
+      </section>
+    </AppShell>
   );
 }

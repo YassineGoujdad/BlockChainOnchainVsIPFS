@@ -6,9 +6,7 @@ import {
   HardDrive,
   Activity,
   Blocks,
-  CheckCircle2,
-  AlertCircle,
-  LoaderCircle,
+  FileCode2,
 } from "lucide-react";
 
 import {
@@ -19,6 +17,11 @@ import {
   type ContractAddresses,
   type IpfsStatus
 } from "@/lib/api";
+import { Card, CardHeader, Field, IconTile } from "@/components/ui/card";
+import StatusDot from "@/components/ui/status-dot";
+import LoadingSpinner from "@/components/ui/loading-spinner";
+import ErrorAlert from "@/components/ui/error-alert";
+import ArchBadge from "@/components/ui/arch-badge";
 
 export default function SystemStatus() {
   const [status, setStatus] = useState<BlockchainStatus | null>(null);
@@ -67,115 +70,111 @@ export default function SystemStatus() {
   }, []);
 
   return (
-    <section className="rounded-xl border border-white/10 bg-[#111a2e] p-6">
-      <div className="mb-6 flex items-center justify-between">
-        <div>
-          <h2 className="text-lg font-semibold text-white">
-            Infrastructure Status
-          </h2>
-          <p className="mt-1 text-sm text-slate-400">
-            Live information from the NestJS API
-          </p>
-        </div>
-        <Activity className="text-blue-400" size={22} />
-      </div>
+    <Card padding="lg">
+      <CardHeader
+        title="Infrastructure Status"
+        description="Live information from the NestJS API"
+        icon={
+          <IconTile className="bg-primary-soft text-primary">
+            <Activity size={19} aria-hidden />
+          </IconTile>
+        }
+      />
 
-      {loading && (
-        <div className="flex items-center gap-2 text-sm text-slate-400">
-          <LoaderCircle size={18} className="animate-spin" />
-          Connecting to infrastructure...
-        </div>
-      )}
+      {loading && <LoadingSpinner label="Connecting to infrastructure..." />}
 
-      {error && (
-        <div className="flex items-center gap-2 rounded-lg bg-red-500/10 p-4 text-sm text-red-400">
-          <AlertCircle size={18} />
-          {error}
-        </div>
-      )}
+      {error && <ErrorAlert message={error} />}
 
       {status && contracts && (
-        <div className="space-y-5">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Blocks className="text-blue-400" size={20} />
-              <div>
-                <p className="text-sm font-medium text-white">
-                  Hardhat Blockchain
-                </p>
-                <p className="text-xs text-slate-500">
-                  Chain ID: {status.chainId}
-                </p>
+        <div className="grid gap-4 lg:grid-cols-2">
+          {/* Blockchain */}
+          <div className="rounded-lg border border-line bg-surface-muted/60 p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <IconTile size="md" className="bg-onchain-soft text-onchain">
+                  <Blocks size={19} aria-hidden />
+                </IconTile>
+                <div>
+                  <p className="text-sm font-semibold text-ink">
+                    Hardhat Blockchain
+                  </p>
+                  <p className="tabular text-xs text-muted">
+                    Chain ID: {status.chainId}
+                  </p>
+                </div>
               </div>
+
+              <StatusDot
+                connected={status.connected}
+                label={status.connected ? "Connected" : "Disconnected"}
+              />
             </div>
 
-            <span className="flex items-center gap-1.5 text-xs text-emerald-400">
-              <CheckCircle2 size={15} />
-              {status.connected ? "Connected" : "Disconnected"}
-            </span>
-          </div>
-
-          <div className="grid gap-4 border-t border-white/10 pt-5 sm:grid-cols-2">
-            <div>
-              <p className="text-xs text-slate-500">Wallet Balance</p>
-              <p className="mt-1 font-semibold text-white">
-                {status.balance}
-              </p>
-            </div>
-
-            <div>
-              <p className="text-xs text-slate-500">Wallet Address</p>
-              <p className="mt-1 break-all font-mono text-xs text-slate-300">
-                {status.wallet}
-              </p>
+            <div className="mt-4 grid gap-4 border-t border-line pt-4 sm:grid-cols-2">
+              <Field label="Wallet Balance" value={status.balance} />
+              <Field label="Wallet Address" value={status.wallet} mono />
             </div>
           </div>
 
-          <div className="border-t border-white/10 pt-5">
-            <p className="mb-3 text-sm font-medium text-white">
-              Deployed Smart Contracts
-            </p>
+          {/* IPFS */}
+          <div className="rounded-lg border border-line bg-surface-muted/60 p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <IconTile size="md" className="bg-ipfs-soft text-ipfs">
+                  <HardDrive size={19} aria-hidden />
+                </IconTile>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-ink">IPFS Storage</p>
+                  <p className="truncate text-xs text-muted">
+                    {ipfsStatus?.agentVersion ?? "Unknown"}
+                  </p>
+                </div>
+              </div>
 
-            <div className="space-y-3">
-              <div>
-                <p className="text-xs text-slate-500">OnChainStorage</p>
-                <p className="mt-1 break-all font-mono text-xs text-blue-400">
+              <StatusDot
+                connected={Boolean(ipfsStatus?.connected)}
+                label={ipfsStatus?.connected ? "Connected" : "Disconnected"}
+              />
+            </div>
+
+            <div className="mt-4 border-t border-line pt-4">
+              <Field label="Node ID" value={ipfsStatus?.nodeId ?? "Unavailable"} mono />
+            </div>
+          </div>
+
+          {/* Contracts */}
+          <div className="rounded-lg border border-line p-4 lg:col-span-2">
+            <div className="mb-3 flex items-center gap-2">
+              <FileCode2 size={16} className="text-muted" aria-hidden />
+              <p className="text-sm font-semibold text-ink">
+                Deployed Smart Contracts
+              </p>
+            </div>
+
+            <div className="grid gap-3 md:grid-cols-2">
+              <div className="min-w-0 rounded-md border border-line bg-surface-muted/60 px-3 py-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-medium text-muted">OnChainStorage</p>
+                  <ArchBadge arch="ONCHAIN" size="sm" />
+                </div>
+                <p className="mt-1.5 break-all font-mono text-xs text-onchain-strong">
                   {contracts.onChainStorage}
                 </p>
               </div>
 
-              <div>
-                <p className="text-xs text-slate-500">IPFSStorage</p>
-                <p className="mt-1 break-all font-mono text-xs text-purple-400">
+              <div className="min-w-0 rounded-md border border-line bg-surface-muted/60 px-3 py-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-medium text-muted">IPFSStorage</p>
+                  <ArchBadge arch="HYBRID" size="sm" />
+                </div>
+                <p className="mt-1.5 break-all font-mono text-xs text-hybrid-strong">
                   {contracts.ipfsStorage}
                 </p>
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-4 rounded-lg border border-white/5 bg-[#0b1324] p-4">
-            <div className="rounded-lg bg-cyan-500/10 p-3">
-              <HardDrive className="text-cyan-400" size={22} />
-            </div>
-
-            <div className="min-w-0 flex-1">
-              <p className="font-medium text-white">IPFS Storage</p>
-              <p className="text-sm text-slate-400">
-                {ipfsStatus?.agentVersion ?? "Unknown"}
-              </p>
-              <p className="mt-1 break-all text-xs text-slate-500">
-                Node ID: {ipfsStatus?.nodeId ?? "Unavailable"}
-              </p>
-            </div>
-
-            <span
-              className={`text-sm font-medium ${ipfsStatus?.connected ? "text-emerald-400" : "text-red-400"
-                }`}
-            >
-              {ipfsStatus?.connected ? "Connected" : "Disconnected"}
-            </span>
-          </div>
         </div>
       )}
-    </section>
+    </Card>
   );
 }
