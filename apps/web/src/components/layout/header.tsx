@@ -34,25 +34,9 @@ export default function Header({ onMenuClick }: HeaderProps) {
       </div>
 
       <div className="flex items-center gap-1.5 sm:gap-2">
-        <div className="hidden h-9 items-center gap-2 rounded-lg border border-line bg-surface-muted px-3 md:flex">
-          <Search size={15} className="text-subtle" aria-hidden />
-          <span className="text-sm text-subtle">Search…</span>
-          <kbd className="ml-8 rounded border border-line bg-surface px-1.5 py-px font-sans text-[11px] font-medium text-muted">
-            Ctrl K
-          </kbd>
-        </div>
-
-        <button
-          type="button"
-          className="relative rounded-lg p-2 text-muted transition-colors hover:bg-surface-muted hover:text-ink"
-          aria-label="Notifications"
-        >
-          <Bell size={18} />
-          <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-primary ring-2 ring-surface" />
-        </button>
 
         <a
-          href="https://github.com"
+          href="https://github.com/YassineGoujdad/BlockChainOnchainVsIPFS"
           target="_blank"
           rel="noopener noreferrer"
           className="rounded-lg p-2 text-muted transition-colors hover:bg-surface-muted hover:text-ink"
@@ -60,10 +44,6 @@ export default function Header({ onMenuClick }: HeaderProps) {
         >
           <Code2 size={18} />
         </a>
-
-        <div className="ml-1 flex h-8 w-8 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-primary ring-1 ring-onchain-line">
-          D
-        </div>
       </div>
     </header>
   );

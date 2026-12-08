@@ -22,7 +22,6 @@ export const navigation = [
   { name: "Storage", icon: Database, href: "/storage" },
   { name: "Triple Benchmark", icon: Layers3, href: "/triple-benchmark" },
   { name: "Comparison", icon: GitCompareArrows, href: "/comparison" },
-  { name: "Benchmarks", icon: ChartNoAxesCombined, href: "/benchmarks" },
 ];
 
 const infrastructure = [
@@ -135,17 +134,6 @@ export default function Sidebar({ open = false, onClose }: SidebarProps) {
             );
           })}
         </div>
-      </div>
-
-      <div className="shrink-0 border-t border-line p-3">
-        <Link
-          href="#settings"
-          className="flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-ink-soft transition-colors hover:bg-surface-muted hover:text-ink"
-        >
-          <Settings size={18} className="text-subtle" aria-hidden />
-          Settings
-        </Link>
-        <p className="px-3 pt-2 text-xs text-subtle">Version 1.0.0</p>
       </div>
     </aside>
   );

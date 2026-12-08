@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="752" viewBox="0 0 1100 752" font-family="Helvetica, Arial, sans-serif">
+  <title>DAppStorageLab system architecture</title>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+    <style>
+      .band  { fill: #FAFBFC; stroke: #D5DBE3; stroke-width: 1.2; }
+      .strip { fill: #ECEFF3; }
+      .lyr   { font-size: 15px; font-weight: 700; fill: #374151; letter-spacing: 0.6px; }
+      .lyrn  { font-size: 14px; fill: #6B7280; letter-spacing: 0.6px; }
+      .t     { font-size: 16px; font-weight: 700; fill: #111827; }
+      .t15   { font-size: 15px; font-weight: 700; fill: #111827; }
+      .s     { font-size: 14.5px; fill: #4B5563; }
+      .m     { font-family: Consolas, Menlo, "Courier New", monospace; font-size: 14px; fill: #374151; }
+      .mb    { font-family: Consolas, Menlo, "Courier New", monospace; font-size: 14.5px; font-weight: 700; fill: #111827; }
+      .lbl   { font-size: 14px; fill: #374151; font-style: italic; }
+      .arrow { fill: none; stroke: #374151; stroke-width: 1.6; }
+      .dash  { stroke-dasharray: 6 4; }
+      .fe    { fill: #EEF4FF; stroke: #2563EB; stroke-width: 1.4; }
+      .be    { fill: #F4F0FE; stroke: #7C3AED; stroke-width: 1.4; }
+      .bc    { fill: #FEF5E7; stroke: #D97706; stroke-width: 1.4; }
+      .ip    { fill: #E8F6F4; stroke: #0D9488; stroke-width: 1.4; }
+      .db    { fill: #EEF2F6; stroke: #475569; stroke-width: 1.4; }
+      .hy    { fill: #FFFFFF; stroke: #6B7280; stroke-width: 1.4; }
+      .white { fill: #FFFFFF; }
+      .grp   { fill: none; stroke: #9CA3AF; stroke-width: 1.2; stroke-dasharray: 5 4; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="752" fill="#FFFFFF"/>
+
+  <!-- ===================== LAYER 1 : PRESENTATION ===================== -->
+  <rect class="band" x="10" y="10" width="1080" height="172" rx="10"/>
+  <path class="strip" d="M20,10 H46 V182 H20 a10,10 0 0 1 -10,-10 V20 a10,10 0 0 1 10,-10 z"/>
+  <text transform="translate(33,96) rotate(-90)" text-anchor="middle" class="lyr">PRESENTATION</text>
+
+  <!-- browser icon -->
+  <g transform="translate(58,23)" stroke="#2563EB" stroke-width="1.4" fill="#FFFFFF">
+    <rect x="0" y="0" width="20" height="16" rx="2"/>
+    <line x1="0" y1="5" x2="20" y2="5"/>
+  </g>
+  <text x="86" y="37"><tspan class="t" font-size="17px">Web Client</tspan><tspan class="s" dx="10">Next.js 16 (App Router) · React 19 · Recharts</tspan></text>
+
+  <!-- page cards -->
+  <rect class="fe" x="58"  y="50" width="243" height="62" rx="6"/>
+  <rect class="fe" x="317" y="50" width="243" height="62" rx="6"/>
+  <rect class="fe" x="576" y="50" width="243" height="62" rx="6"/>
+  <rect class="fe" x="835" y="50" width="243" height="62" rx="6"/>
+  <text class="t" x="179.5" y="75" text-anchor="middle">User Dashboard</text>
+  <text class="m" x="179.5" y="97" text-anchor="middle">/</text>
+  <text class="t" x="438.5" y="75" text-anchor="middle">File Upload &amp; Retrieval</text>
+  <text class="m" x="438.5" y="97" text-anchor="middle">/storage</text>
+  <text class="t" x="697.5" y="75" text-anchor="middle">Triple Benchmark</text>
+  <text class="m" x="697.5" y="97" text-anchor="middle">/triple-benchmark</text>
+  <text class="t" x="956.5" y="75" text-anchor="middle">Results Visualization</text>
+  <text class="m" x="956.5" y="97" text-anchor="middle">/comparison</text>
+
+  <path class="arrow" d="M179.5,112 V127" marker-end="url(#arr)"/>
+  <path class="arrow" d="M438.5,112 V127" marker-end="url(#arr)"/>
+  <path class="arrow" d="M697.5,112 V127" marker-end="url(#arr)"/>
+  <path class="arrow" d="M956.5,112 V127" marker-end="url(#arr)"/>
+
+  <!-- API client bar -->
+  <rect class="fe" x="58" y="128" width="1020" height="34" rx="6"/>
+  <text x="568" y="150" text-anchor="middle"><tspan class="t15">API client</tspan><tspan class="m" dx="8">lib/api.ts</tspan><tspan class="s" dx="8">— fetch() · JSON · multipart/form-data</tspan></text>
+
+  <!-- ===================== FE <-> BE ===================== -->
+  <path class="arrow" d="M480,162 V233" marker-end="url(#arr)"/>
+  <text class="lbl" x="470" y="203" text-anchor="end">HTTP REST requests</text>
+  <path class="arrow dash" d="M620,234 V163" marker-end="url(#arr)"/>
+  <text class="lbl" x="630" y="203">JSON responses (benchmark results, statistics)</text>
+
+  <!-- ===================== LAYER 2 : BACKEND ===================== -->
+  <rect class="band" x="10" y="222" width="1080" height="268" rx="10"/>
+  <path class="strip" d="M20,222 H46 V490 H20 a10,10 0 0 1 -10,-10 V232 a10,10 0 0 1 10,-10 z"/>
+  <text transform="translate(33,356) rotate(-90)" text-anchor="middle" class="lyr">BACKEND</text>
+
+  <!-- NestJS REST API bar -->
+  <rect class="be" x="58" y="234" width="1020" height="36" rx="6"/>
+  <g transform="translate(72,243)" stroke="#7C3AED" stroke-width="1.4" fill="#FFFFFF">
+    <rect x="0" y="0" width="18" height="7" rx="1.5"/>
+    <rect x="0" y="10" width="18" height="7" rx="1.5"/>
+  </g>
+  <text x="100" y="257"><tspan class="t" font-size="17px">NestJS 12 REST API</tspan><tspan class="s" dx="8">(:3000)</tspan><tspan class="s" dx="18">controllers</tspan><tspan class="m" dx="10">/blockchain   /ipfs   /hybrid   /triple-benchmark   /statistics</tspan></text>
+
+  <!-- Benchmark engine -->
+  <rect class="be" x="164" y="288" width="500" height="58" rx="6"/>
+  <text x="414" y="311" text-anchor="middle"><tspan class="t">Benchmark Engine</tspan><tspan class="m" dx="8">TripleBenchmarkService</tspan></text>
+  <text class="s" x="414" y="333" text-anchor="middle">one file → On-chain, IPFS, Hybrid (sequential, timed)</text>
+
+  <!-- Statistics -->
+  <rect class="be" x="790" y="288" width="288" height="58" rx="6"/>
+  <text class="t" x="934" y="311" text-anchor="middle">StatisticsService</text>
+  <text class="s" x="934" y="333" text-anchor="middle">KPIs &amp; comparative analysis</text>
+
+  <!-- Storage services group -->
+  <rect class="grp" x="58" y="364" width="712" height="114" rx="8"/>
+  <text class="lyrn" x="70" y="381">Storage services</text>
+
+  <!-- Blockchain service -->
+  <rect class="bc" x="74" y="388" width="200" height="80" rx="6"/>
+  <text class="t" x="174" y="411" text-anchor="middle">BlockchainService</text>
+  <text class="s" x="174" y="433" text-anchor="middle">On-chain storage</text>
+  <text class="s" x="174" y="455" text-anchor="middle">ethers.js v6 · wallet</text>
+
+  <!-- Hybrid service (blockchain + IPFS) -->
+  <rect class="hy" x="314" y="388" width="200" height="80" rx="6"/>
+  <path d="M320,388 H414 V394 H314 V394 a6,6 0 0 1 6,-6 z" fill="#D97706"/>
+  <path d="M414,388 H508 a6,6 0 0 1 6,6 H414 z" fill="#0D9488"/>
+  <text class="t" x="414" y="413" text-anchor="middle">HybridService</text>
+  <text class="s" x="414" y="434" text-anchor="middle">① file → IPFS (CID)</text>
+  <text class="s" x="414" y="455" text-anchor="middle">② CID → IPFSStorage</text>
+
+  <!-- IPFS service -->
+  <rect class="ip" x="554" y="388" width="200" height="80" rx="6"/>
+  <text class="t" x="654" y="411" text-anchor="middle">IpfsService</text>
+  <text class="s" x="654" y="433" text-anchor="middle">IPFS storage</text>
+  <text class="s" x="654" y="455" text-anchor="middle">add + pin / cat by CID</text>
+
+  <!-- benchmark engine -> 3 services -->
+  <path class="arrow" d="M224,346 V387" marker-end="url(#arr)"/>
+  <path class="arrow" d="M414,346 V387" marker-end="url(#arr)"/>
+  <path class="arrow" d="M604,346 V387" marker-end="url(#arr)"/>
+
+  <!-- hybrid -> blockchain / ipfs -->
+  <path class="arrow" d="M314,428 H275" marker-end="url(#arr)"/>
+  <path class="arrow" d="M514,428 H553" marker-end="url(#arr)"/>
+
+  <!-- ===================== LAYER 3 : STORAGE & BLOCKCHAIN ===================== -->
+  <rect class="band" x="10" y="528" width="1080" height="182" rx="10"/>
+  <path class="strip" d="M20,528 H46 V710 H20 a10,10 0 0 1 -10,-10 V538 a10,10 0 0 1 10,-10 z"/>
+  <text transform="translate(27,619) rotate(-90)" text-anchor="middle" class="lyr">STORAGE &amp;</text>
+  <text transform="translate(44,619) rotate(-90)" text-anchor="middle" class="lyr">BLOCKCHAIN</text>
+
+  <!-- Hardhat -->
+  <rect class="bc" x="58" y="542" width="426" height="156" rx="6"/>
+  <g transform="translate(72,555)" stroke="#D97706" stroke-width="2" fill="none">
+    <rect x="0" y="3" width="12" height="8" rx="4"/>
+    <rect x="8" y="3" width="12" height="8" rx="4"/>
+  </g>
+  <text x="100" y="568"><tspan class="t">Hardhat local blockchain</tspan><tspan class="s" dx="8">EVM · Solidity 0.8.28</tspan></text>
+
+  <rect class="white" x="72" y="582" width="198" height="104" rx="5" stroke="#D97706" stroke-width="1.2"/>
+  <text class="mb" x="171" y="604" text-anchor="middle">OnChainStorage</text>
+  <text class="m"  x="171" y="626" text-anchor="middle">store(id, bytes)</text>
+  <text class="m"  x="171" y="646" text-anchor="middle">retrieve(id)</text>
+  <text class="s"  x="171" y="672" text-anchor="middle" fill="#B45309">used by On-chain</text>
+
+  <rect class="white" x="282" y="582" width="188" height="104" rx="5" stroke="#D97706" stroke-width="1.2"/>
+  <text class="mb" x="376" y="604" text-anchor="middle">IPFSStorage</text>
+  <text class="m"  x="376" y="626" text-anchor="middle">storeCID(id, cid)</text>
+  <text class="m"  x="376" y="646" text-anchor="middle">retrieveCID(id)</text>
+  <text class="s"  x="376" y="672" text-anchor="middle" fill="#B45309">used by Hybrid</text>
+
+  <!-- IPFS Kubo -->
+  <rect class="ip" x="504" y="542" width="220" height="156" rx="6"/>
+  <g transform="translate(546,568)" stroke="#0D9488" stroke-width="1.6" fill="#FFFFFF">
+    <path d="M9,-8 L17,-3.5 V5.5 L9,10 L1,5.5 V-3.5 z"/>
+  </g>
+  <text class="t" x="572" y="574">IPFS Kubo node</text>
+  <text class="s" x="614" y="604" text-anchor="middle">Docker · ipfs/kubo</text>
+  <text class="s" x="614" y="628" text-anchor="middle">content-addressed (CID)</text>
+  <text class="s" x="614" y="652" text-anchor="middle">pinned objects</text>
+
+  <!-- Prisma + PostgreSQL -->
+  <rect class="db" x="750" y="542" width="160" height="46" rx="6"/>
+  <text class="t15" x="830" y="561" text-anchor="middle">Prisma ORM 7</text>
+  <text class="s"   x="830" y="580" text-anchor="middle">data access layer</text>
+  <path class="arrow" d="M830,588 V603" marker-end="url(#arr)"/>
+  <path class="db" d="M750,614 a80,10 0 0 0 160,0 a80,10 0 0 0 -160,0 V688 a80,10 0 0 0 160,0 V614"/>
+  <text class="t"  x="830" y="644" text-anchor="middle">PostgreSQL</text>
+  <text class="m"  x="830" y="665" text-anchor="middle">StorageFile</text>
+  <text class="m"  x="830" y="684" text-anchor="middle">StorageOperation</text>
+
+  <!-- Benchmark reports -->
+  <rect class="db" x="930" y="542" width="148" height="156" rx="6"/>
+  <g transform="translate(995,552)" stroke="#475569" stroke-width="1.4" fill="#FFFFFF">
+    <path d="M0,0 H11 L17,6 V22 H0 z"/>
+    <path d="M11,0 V6 H17" fill="none"/>
+  </g>
+  <text class="t15" x="1004" y="598" text-anchor="middle">Benchmark reports</text>
+  <text class="m"   x="1004" y="620" text-anchor="middle">*.json</text>
+  <text class="s"   x="1004" y="648" text-anchor="middle">generated offline</text>
+  <text class="s"   x="1004" y="668" text-anchor="middle">by benchmark</text>
+  <text class="s"   x="1004" y="688" text-anchor="middle">scripts</text>
+
+  <!-- ===================== BE -> LAYER 3 ===================== -->
+  <path class="arrow" d="M174,468 V541" marker-end="url(#arr)"/>
+  <text class="lbl" x="182" y="514">ethers.js · JSON-RPC</text>
+
+  <path class="arrow" d="M654,468 V541" marker-end="url(#arr)"/>
+  <text class="lbl" x="646" y="514" text-anchor="end">HTTP RPC API :5001</text>
+
+  <path class="arrow" d="M770,420 H800 V541" marker-end="url(#arr)"/>
+  <text class="lbl" x="808" y="462">create</text>
+  <text class="lbl" x="808" y="479">records</text>
+
+  <path class="arrow" d="M870,346 V541" marker-end="url(#arr)"/>
+  <text class="lbl" x="878" y="380">aggregate</text>
+  <text class="lbl" x="878" y="397">queries</text>
+
+  <path class="arrow" d="M1004,346 V541" marker-end="url(#arr)"/>
+  <text class="lbl" x="1012" y="380">file</text>
+  <text class="lbl" x="1012" y="397">read</text>
+
+  <!-- ===================== LEGEND ===================== -->
+  <g transform="translate(58,733)">
+    <rect x="0"   y="-11" width="14" height="14" rx="3" class="fe"/><text class="s" x="20"  y="1">Frontend</text>
+    <rect x="100" y="-11" width="14" height="14" rx="3" class="be"/><text class="s" x="120" y="1">Backend</text>
+    <rect x="196" y="-11" width="14" height="14" rx="3" class="bc"/><text class="s" x="216" y="1">Blockchain</text>
+    <rect x="306" y="-11" width="14" height="14" rx="3" class="ip"/><text class="s" x="326" y="1">IPFS</text>
+    <rect x="378" y="-11" width="14" height="14" rx="3" class="db"/><text class="s" x="398" y="1">Persistence</text>
+    <path class="arrow" d="M520,-4 H560" marker-end="url(#arr)"/><text class="s" x="568" y="1">request / call</text>
+    <path class="arrow dash" d="M680,-4 H720" marker-end="url(#arr)"/><text class="s" x="728" y="1">response</text>
+  </g>
+</svg>
